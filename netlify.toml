@@ -1,6 +1,7 @@
 # Sito Vite multipagina: Netlify esegue la build e pubblica dist/.
 [build]
-  command = "npm run build"
+  # Dopo il sito, la build di Passo (app personale) nella sua cartella non linkata.
+  command = "npm run build && npm ci --prefix passo && PASSO_BASE=/passo-467vwhwu/ npm run build --prefix passo && cp -R passo/dist dist/passo-467vwhwu"
   publish = "dist"
 
 [build.environment]
@@ -32,3 +33,26 @@
   for = "/inizia*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
+
+# Passo, app personale: non linkata dal sito, mai in indice e fuori dalla sitemap.
+# Il service worker ha come ambito solo la sua cartella, quindi non tocca il sito.
+[[headers]]
+  for = "/passo-467vwhwu/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+
+[[headers]]
+  for = "/passo-467vwhwu/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/passo-467vwhwu/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# App a pagina singola: ogni indirizzo dentro la cartella apre la sua index.html.
+[[redirects]]
+  from = "/passo-467vwhwu/*"
+  to = "/passo-467vwhwu/index.html"
+  status = 200

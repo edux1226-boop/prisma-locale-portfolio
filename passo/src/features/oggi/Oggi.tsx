@@ -31,6 +31,7 @@ import { FraseGiorno } from './FraseGiorno';
 import { NuovoRapido } from './NuovoRapido';
 import { Riflessione } from './Riflessione';
 import { FoglioTemplate } from '../task/Template';
+import { qui } from '../../app/percorso';
 
 const CHIAVE_CHIUSE = 'passo:aree-chiuse';
 const SECONDARI = new Set<Messaggio['tipo']>(['backup', 'mattina', 'sera']);
@@ -233,7 +234,7 @@ export function Oggi() {
                       {aMeta > 0 && <span className="text-tenue"> · {aMeta} a metà</span>}
                     </p>
                   )}
-                  <a href="/statistiche" className="flex items-center gap-1.5 rounded-xl active:opacity-70">
+                  <a href={qui('/statistiche')} className="flex items-center gap-1.5 rounded-xl active:opacity-70">
                     <Icona nome="fiamma" dimensione={19} className={serie.attuale > 0 ? 'text-[var(--corallo)]' : 'text-tenue'} />
                     <span className="text-[14.5px] leading-tight">
                       <span className="font-semibold">

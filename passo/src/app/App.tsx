@@ -13,6 +13,7 @@ import { ToastHost } from '../ui/toast';
 import { useTema } from './tema';
 import { SentinellaTraguardi } from '../features/altro/SentinellaTraguardi';
 import { SentinellaTimer } from '../features/curiosita/SentinellaTimer';
+import { percorsoInterno, qui } from './percorso';
 
 const Storico = lazy(() => import('../features/storico/Storico'));
 const Statistiche = lazy(() => import('../features/statistiche/Statistiche'));
@@ -44,7 +45,7 @@ function TabBar() {
           return (
             <li key={t.href} className="min-w-0 flex-1">
               <a
-                href={t.href}
+                href={qui(t.href)}
                 onClick={(e) => {
                   e.preventDefault();
                   if (loc === t.href) window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -118,9 +119,10 @@ function useLinkInterni(naviga: (to: string) => void) {
       const a = (e.target as Element | null)?.closest?.('a');
       if (!a || a.target || a.hasAttribute('download')) return;
       const url = new URL(a.href, location.href);
-      if (url.origin !== location.origin) return;
+      const percorso = url.origin === location.origin ? percorsoInterno(url.pathname) : null;
+      if (percorso === null) return;
       e.preventDefault();
-      naviga(url.pathname + url.search);
+      naviga(percorso + url.search);
     };
     document.addEventListener('click', suClick);
     return () => document.removeEventListener('click', suClick);

@@ -3,6 +3,7 @@ import { obiettivi, pesoAttuale, totali } from '../../domain/fisico/nutrizione';
 import { giornoDiAllenamento, prossimaSeduta } from '../../domain/fisico/scheda';
 import { Icona } from '../../ui/Icona';
 import { useFisico, usePosizione } from './dati';
+import { qui } from '../../app/percorso';
 
 /** In Oggi: la seduta del giorno e le proteine, con un tocco per andarci. */
 export function CardFisicoOggi() {
@@ -31,7 +32,7 @@ export function CardFisicoOggi() {
   return (
     <section className="overflow-hidden rounded-[var(--radius-gruppo)] bg-superficie" aria-label="Fisico">
       {riga && (
-        <a href={riga.href} className="flex min-h-14 items-center gap-3 px-4 py-3 active:bg-premuto">
+        <a href={qui(riga.href)} className="flex min-h-14 items-center gap-3 px-4 py-3 active:bg-premuto">
           <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-superficie-2" aria-hidden="true">
             <Icona nome="manubrio" dimensione={20} />
           </span>
@@ -43,7 +44,7 @@ export function CardFisicoOggi() {
         </a>
       )}
       {ob && (
-        <a href="/fisico/alimentazione" className={`flex min-h-13 items-center gap-3 px-4 py-2.5 active:bg-premuto ${riga ? 'border-t border-filo/70' : ''}`}>
+        <a href={qui('/fisico/alimentazione')} className={`flex min-h-13 items-center gap-3 px-4 py-2.5 active:bg-premuto ${riga ? 'border-t border-filo/70' : ''}`}>
           <span className="min-w-0 flex-1">
             <span className="flex items-baseline justify-between text-[14.5px]">
               <span className="font-semibold">Proteine</span>

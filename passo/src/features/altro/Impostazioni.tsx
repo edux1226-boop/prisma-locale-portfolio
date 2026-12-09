@@ -12,6 +12,7 @@ import { Icona } from '../../ui/Icona';
 import { impostaVibrazione } from '../../ui/feedback';
 import { mostraToast } from '../../ui/toast';
 import { salvaFile } from './file';
+import { qui } from '../../app/percorso';
 
 const ORE_FINE = Array.from({ length: 13 }, (_, i) => i * 30); // 00:00 → 06:00
 
@@ -38,7 +39,7 @@ export default function Impostazioni() {
     salva({ promemoria: { ...imp.promemoria, [chiave]: { ...imp.promemoria[chiave], ...p } } });
 
   const esportaCalendario = async () => {
-    const ics = icsPromemoria(imp, { adesso: new Date(), url: location.origin });
+    const ics = icsPromemoria(imp, { adesso: new Date(), url: location.origin + qui('/') });
     if (!ics) return;
     await salvaFile('passo-promemoria.ics', ics, 'text/calendar');
   };

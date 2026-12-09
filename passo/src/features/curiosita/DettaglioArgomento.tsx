@@ -13,6 +13,7 @@ import { Foglio } from '../../ui/Foglio';
 import { Icona } from '../../ui/Icona';
 import { mostraToast } from '../../ui/toast';
 import { ChiediAClaude } from './ChiediAClaude';
+import { qui } from '../../app/percorso';
 
 export const STATI: Array<{ valore: StatoArgomento; testo: string }> = [
   { valore: 'da-iniziare', testo: 'Da iniziare' },
@@ -201,7 +202,7 @@ export default function DettaglioArgomento({ id }: { id: string }) {
             Chiedi a Claude
           </button>
           {collegatoOggi ? (
-            <a href="/" className="flex min-h-14 items-center gap-2.5 rounded-2xl bg-superficie px-3.5 text-[14px] leading-tight active:bg-premuto">
+            <a href={qui('/')} className="flex min-h-14 items-center gap-2.5 rounded-2xl bg-superficie px-3.5 text-[14px] leading-tight active:bg-premuto">
               <Icona nome="spunta" dimensione={20} className="shrink-0 text-tenue" />
               <span>
                 <span className="block font-semibold">Già in Oggi</span>

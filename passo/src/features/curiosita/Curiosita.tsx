@@ -12,6 +12,7 @@ import { Foglio } from '../../ui/Foglio';
 import { Icona } from '../../ui/Icona';
 import { mostraToast } from '../../ui/toast';
 import { ChiediAClaude } from './ChiediAClaude';
+import { qui } from '../../app/percorso';
 
 const Timer = lazy(() => import('./Timer'));
 const DettaglioArgomento = lazy(() => import('./DettaglioArgomento'));
@@ -90,7 +91,7 @@ function Elenco() {
                   <ul className="divide-y divide-filo overflow-hidden rounded-[var(--radius-gruppo)] bg-superficie">
                     {lista.map((a) => (
                       <li key={a.id}>
-                        <a href={`/curiosita/${a.id}`} className="flex min-h-16 items-center gap-3 px-4 py-3 active:bg-premuto">
+                        <a href={qui(`/curiosita/${a.id}`)} className="flex min-h-16 items-center gap-3 px-4 py-3 active:bg-premuto">
                           <span className="min-w-0 flex-1">
                             <span className="block text-[16px] leading-tight font-semibold">{a.titolo}</span>
                             {a.perche.trim() && <span className="mt-0.5 line-clamp-1 block text-[13.5px] text-tenue">{a.perche}</span>}
@@ -107,7 +108,7 @@ function Elenco() {
             <Pulsante pieno variante="secondario" icona="piu" onClick={() => setNuovo(true)}>
               Nuovo argomento
             </Pulsante>
-            <a href="/curiosita/imparato" className="flex min-h-16 items-center gap-3 rounded-[var(--radius-gruppo)] bg-superficie px-4 py-3 active:bg-premuto">
+            <a href={qui('/curiosita/imparato')} className="flex min-h-16 items-center gap-3 rounded-[var(--radius-gruppo)] bg-superficie px-4 py-3 active:bg-premuto">
               <span className="grid size-10 shrink-0 place-items-center rounded-full bg-superficie-2">
                 <Icona nome="spunta" dimensione={19} />
               </span>
@@ -190,7 +191,7 @@ function Imparato() {
 
   const scheda = (a: Argomento) => (
     <li key={a.id}>
-      <a href={`/curiosita/${a.id}`} className="block rounded-[var(--radius-gruppo)] bg-superficie p-4 active:bg-premuto">
+      <a href={qui(`/curiosita/${a.id}`)} className="block rounded-[var(--radius-gruppo)] bg-superficie p-4 active:bg-premuto">
         <span className="block text-[17px] leading-tight font-bold">{a.titolo}</span>
         <span className="mt-0.5 block text-[13.5px] text-tenue">
           {a.stato === 'completato' && a.dataFine ? `Finito il ${format(giornoADate(a.dataFine), 'd MMMM yyyy', { locale: it })}` : 'Ancora in corso'}

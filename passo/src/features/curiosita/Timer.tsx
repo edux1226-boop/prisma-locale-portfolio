@@ -23,6 +23,7 @@ import { useSchermoAcceso } from '../../ui/schermo';
 import { registraLavoro } from './registraTimer';
 import { NOMI_FASE } from './SentinellaTimer';
 import { leggiTimer, scriviTimer, useTimer } from './timerStore';
+import { qui } from '../../app/percorso';
 
 /** Task che il timer sa riempire: contatori in minuti o pomodori. */
 export function taskDaTimer(t: Task): boolean {
@@ -190,7 +191,7 @@ export default function Timer() {
           </label>
           <p className="px-1 text-[14.5px] leading-relaxed text-tenue">
             {conf.lavoro} minuti di concentrazione, poi {conf.pausa} di pausa. Ogni {conf.cicli} pomodori, una pausa di {conf.pausaLunga}.{' '}
-            <a href="/altro/impostazioni" className="font-semibold text-inchiostro underline underline-offset-2">
+            <a href={qui('/altro/impostazioni')} className="font-semibold text-inchiostro underline underline-offset-2">
               Cambia
             </a>
           </p>

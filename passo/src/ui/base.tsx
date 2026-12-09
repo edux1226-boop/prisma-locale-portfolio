@@ -3,6 +3,7 @@ import { it } from 'date-fns/locale/it';
 import { m } from 'motion/react';
 import { useId, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Icona, type NomeIcona } from './Icona';
+import { qui } from '../app/percorso';
 
 type Variante = 'primario' | 'secondario' | 'fantasma' | 'pericolo';
 
@@ -191,7 +192,7 @@ export function Riga({
   const cls = 'flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left';
   if (href)
     return (
-      <a href={href} className={`${cls} active:bg-premuto`}>
+      <a href={qui(href)} className={`${cls} active:bg-premuto`}>
         {contenuto}
       </a>
     );

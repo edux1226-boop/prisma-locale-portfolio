@@ -5,9 +5,14 @@ import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { readFileSync } from 'node:fs';
 
+// Cartella in cui vive l'app: '/' da sola, una cartella nascosta dentro un altro sito.
+const base = process.env.PASSO_BASE ?? '/';
+if (!base.startsWith('/') || !base.endsWith('/')) throw new Error(`PASSO_BASE deve iniziare e finire con /: ${base}`);
+
 const versione = (JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }).version;
 
 export default defineConfig({
+  base,
   define: { __VERSIONE__: JSON.stringify(versione) },
   plugins: [
     react(),
@@ -17,14 +22,14 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png', 'splash/*.png'],
       manifest: {
-        id: '/',
+        id: base,
         name: 'Passo · un passo alla volta',
         short_name: 'Passo',
         description: 'La tua giornata, i tuoi progressi, un passo alla volta.',
         lang: 'it',
         dir: 'ltr',
-        start_url: '/',
-        scope: '/',
+        start_url: base,
+        scope: base,
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#f1f2ee',
@@ -36,13 +41,13 @@ export default defineConfig({
           { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
         shortcuts: [
-          { name: 'Oggi', url: '/', icons: [{ src: 'icon-192.png', sizes: '192x192' }] },
-          { name: 'Timer di studio', url: '/curiosita/timer', icons: [{ src: 'icon-192.png', sizes: '192x192' }] },
+          { name: 'Oggi', url: base, icons: [{ src: 'icon-192.png', sizes: '192x192' }] },
+          { name: 'Timer di studio', url: `${base}curiosita/timer`, icons: [{ src: 'icon-192.png', sizes: '192x192' }] },
         ],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
-        navigateFallback: '/index.html',
+        navigateFallback: `${base}index.html`,
         cleanupOutdatedCaches: true,
       },
     }),
