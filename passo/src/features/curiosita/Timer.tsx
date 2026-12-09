@@ -166,12 +166,8 @@ export default function Timer() {
 
   const indietro = () => (history.length > 1 ? history.back() : naviga('/curiosita'));
   const rigaSchermo = (
-    <div className="flex items-center gap-3 rounded-2xl bg-superficie px-4 py-2">
-      <span className="flex-1 text-[14.5px] leading-snug">
-        Tieni lo schermo acceso
-        <span className="block text-[12.5px] text-tenue">Così il suono di fine arriva anche se non tocchi il telefono</span>
-      </span>
-      <Interruttore attivo={schermo} onCambia={cambiaSchermo} etichetta="Tieni lo schermo acceso durante il timer" />
+    <div className="rounded-2xl bg-superficie px-4">
+      <Interruttore attivo={schermo} onCambia={cambiaSchermo} etichetta="Tieni lo schermo acceso" descrizione="Così il suono di fine arriva anche se non tocchi il telefono" />
     </div>
   );
 
@@ -255,7 +251,9 @@ export default function Timer() {
         <p className="text-[17px] font-semibold" aria-live="polite">
           {timer.conclusa ? (timer.fase === 'lavoro' ? 'Pomodoro fatto' : 'Pausa finita') : NOMI_FASE[timer.fase]}
         </p>
-        <p className="mt-0.5 min-h-5 text-center text-[14px] text-tenue">{[argomento?.titolo, taskScelto?.titolo].filter(Boolean).join(' · ')}</p>
+        <p className="mt-0.5 min-h-5 text-center text-[14px] text-tenue">
+          {lavoroFatto ? `Salvati ${dove}` : [argomento?.titolo, taskScelto?.titolo].filter(Boolean).join(' · ')}
+        </p>
         <div className="relative mt-5 grid size-[264px] place-items-center">
           <svg viewBox="0 0 264 264" className="absolute inset-0 -rotate-90" aria-hidden="true">
             <circle cx="132" cy="132" r={R} fill="none" stroke="var(--superficie-2)" strokeWidth="10" />
@@ -276,8 +274,8 @@ export default function Timer() {
           </svg>
           {lavoroFatto ? (
             <span className="text-center">
-              <span className="titolo-display block text-[56px] leading-none tabular-nums">+{Math.round(timer.durataMs / 60_000)}</span>
-              <span className="mt-1 block text-[15px] text-tenue">minuti {dove}</span>
+              <span className="titolo-display block text-[64px] leading-none tabular-nums">+{Math.round(timer.durataMs / 60_000)}</span>
+              <span className="mt-1 block text-[15px] text-tenue">minuti</span>
             </span>
           ) : timer.conclusa ? (
             <span className="titolo-display px-8 text-center text-[30px] leading-tight">Si riparte?</span>

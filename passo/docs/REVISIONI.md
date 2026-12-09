@@ -134,3 +134,27 @@ In più: togliere «Settimana perfetta», che spinge al perfezionismo.
 
 **Dove non ero d'accordo**
 - Ho tenuto «Il prossimo» in cima ai traguardi, ma senza il blocco nero: ora è una riga con la medaglia tratteggiata, così non urla.
+
+## M5 — Curiosità, timer, Chiedi a Claude
+
+**Cosa ha detto il revisore**
+1. Il timer vive in Curiosità, ma la maggior parte dei pomodori è per la scuola o per i clienti: serve un solo menu «Per cosa?», con prima i task di oggi, e l'ultima scelta ricordata.
+2. Con il telefono sulla scrivania lo schermo si spegne e il pomodoro finisce in silenzio: serve tenere lo schermo acceso.
+3. La schermata di fine pomodoro è debole: «00:00» non dice niente, il pulsante della pausa ha l'icona ‖ (sospendi), mancano «Salta la pausa» e «Ho finito», il toast copre i pallini.
+4. Segnare «Fatto» non porta a scrivere «Cosa ho imparato», che è il premio della sezione.
+5. Chiedi a Claude: troppi passaggi, i pulsanti finiscono sotto lo schermo.
+6. «Ieri hai saltato «X»» suona come un'accusa, mentre in Passo «Salta» è la scelta neutra; «La regola è una sola» è una predica.
+Da togliere: «A mano» grande quanto il Timer.
+
+**Cosa ho fatto**
+- Timer: un menu «Per cosa?» con gruppi (In programma oggi, Argomenti, Altri task), ultima scelta ricordata; se scegli un argomento, i minuti vanno anche nel suo task.
+- Interruttore «Tieni lo schermo acceso» (Wake Lock), attivo di default, rilasciato quando il timer si ferma.
+- Fine pomodoro: «+25 minuti» nell'anello, «Salvati in «…»» sopra; «Pausa, 5 min» senza icona, «Salta la pausa», «Ho finito». Sulla pagina del timer niente toast; la pillola fuori dal timer solo mentre il tempo scorre.
+- Passando a «Fatto» si apre il foglio «Cosa hai imparato?», con «Più tardi».
+- Chiedi a Claude: anteprima di tre righe che si apre al tocco; un pulsante fisso «Copia e apri Claude», più «Solo copia».
+- Messaggio di Oggi: «Ieri niente «X»» · «Capita: oggi basta farlo una volta.» (e «L'altro è segnato con un punto» al singolare).
+- «A mano» spostato nel menu ⋯ dell'argomento; il Timer prende tutta la larghezza.
+
+**Dove non ero d'accordo**
+- Il cestino delle sessioni aveva già l'Annulla nel toast: l'ho lasciato com'è.
+- Non ho scurito lo schermo durante il timer: dal web non si può regolare la luminosità.

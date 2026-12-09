@@ -171,9 +171,8 @@ export default function Backup() {
               <div className="mt-4 rounded-2xl bg-superficie-2 p-3.5 text-[14.5px] leading-snug">
                 <span className="font-semibold">Sostituisce tutti i dati di questo telefono.</span> Task, storico, diario e impostazioni diventano quelli del backup.
               </div>
-              <div className="mt-3 flex items-center gap-3">
-                <span className="flex-1 text-[14.5px] leading-snug">Prima salva una copia di quello che c'è ora</span>
-                <Interruttore attivo={copiaPrima} onCambia={setCopiaPrima} etichetta="Salva prima una copia dei dati attuali" />
+              <div className="mt-1">
+                <Interruttore attivo={copiaPrima} onCambia={setCopiaPrima} etichetta="Prima salva una copia" descrizione="Dei dati che ci sono adesso su questo telefono" />
               </div>
               <div className="mt-4 flex gap-2">
                 <Pulsante variante="secondario" className="flex-1" onClick={() => setEsito(null)} disabled={lavoro}>
