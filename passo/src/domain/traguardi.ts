@@ -8,6 +8,8 @@ import { giornoRiuscito, serieGlobale } from './serie';
 import type { Area, Argomento, DiarioGiorno, Impostazioni, SessioneStudio } from './tipi';
 
 export type GruppoTraguardo = 'inizio' | 'serie' | 'quantita' | 'aree' | 'abitudini';
+export type SimboloTraguardo = 'calendario' | 'ritorno' | 'foglia' | 'nota' | 'timer' | 'curiosita' | 'scudo' | 'area';
+export type SegnoTraguardo = { numero: string } | { simbolo: SimboloTraguardo };
 
 export interface ContestoTraguardi {
   ix: Indice;
@@ -22,7 +24,10 @@ export interface ContestoTraguardi {
 export interface Traguardo {
   id: string;
   gruppo: GruppoTraguardo;
-  icona: string;
+  /** Segno tipografico della medaglia: un numero (3, 30, 100) o un simbolo. */
+  segno: SegnoTraguardo;
+  /** Solo per i traguardi d'area: l'area da cui prendere emoji e colore. */
+  areaId?: string;
   titolo: string;
   descrizione: string;
   /** Messaggio quando lo sblocchi. */
@@ -39,7 +44,6 @@ export interface StatoTraguardo extends Traguardo {
 interface Misure {
   completamenti: number;
   record: number;
-  giorniPerfettiDiFila: number;
   mesePieno: boolean;
   minimoRiuscito: boolean;
   maiDueVolte: boolean;
@@ -55,7 +59,6 @@ function misura(c: ContestoTraguardi): Misure {
   const m: Misure = {
     completamenti: 0,
     record: 0,
-    giorniPerfettiDiFila: 0,
     mesePieno: false,
     minimoRiuscito: false,
     maiDueVolte: false,
@@ -68,7 +71,6 @@ function misura(c: ContestoTraguardi): Misure {
   if (!ix.primoGiorno || ix.primoGiorno > oggi) return m;
 
   m.record = serieGlobale(ix, oggi).record;
-  let perfetti = 0;
   let mancatoIeri = false;
   for (const g of intervalloGiorni(ix.primoGiorno, oggi)) {
     const gc = calcolaGiorno(ix, g);
@@ -80,13 +82,6 @@ function misura(c: ContestoTraguardi): Misure {
       }
     }
     for (const a of aree) m.giorniArea.set(a, (m.giorniArea.get(a) ?? 0) + 1);
-
-    if (gc.percentuale === null) {
-      // Giorno neutro: non interrompe una sequenza di giorni perfetti, non la allunga.
-    } else if (gc.percentuale >= 99.5 && gc.contati > 0) {
-      perfetti++;
-      m.giorniPerfettiDiFila = Math.max(m.giorniPerfettiDiFila, perfetti);
-    } else if (g !== oggi) perfetti = 0;
 
     if (gc.minimo && gc.percentuale !== null && gc.percentuale >= 99.5) m.minimoRiuscito = true;
 
@@ -117,12 +112,21 @@ function misura(c: ContestoTraguardi): Misure {
 }
 
 const SERIE: Array<[number, string, string]> = [
-  [3, 'Tre di fila', 'Tre giorni: la parte più difficile è già fatta.'],
-  [7, 'Una settimana', 'Sette giorni di fila. Adesso è un ritmo.'],
-  [30, 'Un mese', 'Trenta giorni di fila: questa è un\'abitudine.'],
-  [100, 'Cento', 'Cento giorni. Pochi ci arrivano.'],
-  [365, 'Un anno intero', 'Un anno di fila. Non c\'è altro da dire.'],
+  [3, 'Tre di fila', 'Tre giorni di fila: la partenza è fatta.'],
+  [7, 'Sette di fila', 'Sette giorni di fila. Adesso è un ritmo.'],
+  [30, 'Trenta di fila', 'Trenta giorni di fila: questa ormai è un\'abitudine.'],
+  [100, 'Cento di fila', 'Cento giorni di fila.'],
+  [365, 'Un anno di fila', 'Un anno intero, giorno dopo giorno.'],
 ];
+
+const QUANTITA: Array<[number, string]> = [
+  [100, 'Cento cose fatte'],
+  [500, 'Cinquecento cose fatte'],
+  [1000, 'Mille cose fatte'],
+];
+
+const n = (numero: number | string): SegnoTraguardo => ({ numero: String(numero) });
+const simb = (simbolo: SimboloTraguardo): SegnoTraguardo => ({ simbolo });
 
 /** Tutti i traguardi con il loro stato, nell'ordine in cui mostrarli. */
 export function statoTraguardi(c: ContestoTraguardi): StatoTraguardo[] {
@@ -134,28 +138,46 @@ export function statoTraguardi(c: ContestoTraguardi): StatoTraguardo[] {
     raggiunto: attuale >= obiettivo,
   });
   const out: StatoTraguardo[] = [
-    t({ id: 'primo-passo', gruppo: 'inizio', icona: '👣', titolo: 'Primo passo', descrizione: 'Completa il tuo primo task.', festa: 'Il primo passo è fatto.' }, m.completamenti, 1),
-    ...SERIE.map(([n, titolo, festa]) =>
-      t({ id: `serie-${n}`, gruppo: 'serie' as const, icona: n >= 100 ? '🔥' : '🔗', titolo, descrizione: `${n} giorni di fila sopra la tua soglia.`, festa }, m.record, n),
+    t({ id: 'primo-passo', gruppo: 'inizio', segno: n(1), titolo: 'Primo passo', descrizione: 'Completa il tuo primo task.', festa: 'Il primo passo è fatto.' }, m.completamenti, 1),
+    ...SERIE.map(([g, titolo, festa]) =>
+      t({ id: `serie-${g}`, gruppo: 'serie' as const, segno: n(g), titolo, descrizione: `${g} giorni di fila sopra la tua soglia.`, festa }, m.record, g),
     ),
-    t({ id: 'settimana-perfetta', gruppo: 'serie', icona: '✨', titolo: 'Settimana perfetta', descrizione: 'Sette giorni di fila al 100%.', festa: 'Sette giorni al 100%. Respira e goditela.' }, m.giorniPerfettiDiFila, 7),
-    t({ id: 'mese-pieno', gruppo: 'serie', icona: '🗓️', titolo: 'Il primo mese pieno', descrizione: 'Un mese intero senza giorni mancati (saltati e pause non contano).', festa: 'Un mese intero, senza buchi.' }, m.mesePieno ? 1 : 0, 1),
-    t({ id: 'fatti-100', gruppo: 'quantita', icona: '💯', titolo: 'Cento', descrizione: '100 task completati.', festa: 'Cento cose fatte, una alla volta.' }, m.completamenti, 100),
-    t({ id: 'fatti-500', gruppo: 'quantita', icona: '🧱', titolo: 'Cinquecento', descrizione: '500 task completati.', festa: 'Cinquecento mattoni.' }, m.completamenti, 500),
-    t({ id: 'fatti-1000', gruppo: 'quantita', icona: '🏔️', titolo: 'Mille', descrizione: '1000 task completati.', festa: 'Mille. Guarda quanta strada.' }, m.completamenti, 1000),
-    t({ id: 'mai-due-volte', gruppo: 'abitudini', icona: '↩️', titolo: 'Mai due volte', descrizione: 'Il giorno dopo uno mancato, rimettiti in pari.', festa: 'Una giornata storta non ha fatto la seconda.' }, m.maiDueVolte ? 1 : 0, 1),
-    t({ id: 'giorno-minimo', gruppo: 'abitudini', icona: '🌱', titolo: 'Anche il minimo conta', descrizione: 'Completa un Giorno minimo.', festa: 'Nei giorni pesanti, fare il minimo è vincere.' }, m.minimoRiuscito ? 1 : 0, 1),
-    t({ id: 'diario-7', gruppo: 'abitudini', icona: '✍️', titolo: 'Sette righe', descrizione: 'Scrivi la nota della sera 7 volte.', festa: 'Sette sere a scrivere: stai costruendo un diario.' }, m.note, 7),
-    t({ id: 'diario-30', gruppo: 'abitudini', icona: '📓', titolo: 'Un diario vero', descrizione: 'Trenta note della sera.', festa: 'Trenta pagine di te.' }, m.note, 30),
-    t({ id: 'studio-10h', gruppo: 'abitudini', icona: '⏱️', titolo: 'Dieci ore di fuoco', descrizione: '10 ore con il timer di studio.', festa: 'Dieci ore di concentrazione vera.' }, Math.floor(m.minutiStudio / 60), 10),
-    t({ id: 'argomento-finito', gruppo: 'abitudini', icona: '🧠', titolo: 'Imparato', descrizione: 'Porta a termine un argomento in Curiosità.', festa: 'Un argomento in più che sai davvero.' }, m.argomentiFiniti, 1),
-    t({ id: 'backup', gruppo: 'abitudini', icona: '🛟', titolo: 'Al sicuro', descrizione: 'Fai il primo backup.', festa: 'I tuoi dati sono al sicuro.' }, m.backup ? 1 : 0, 1),
+    t(
+      {
+        id: 'mese-pieno',
+        gruppo: 'serie',
+        segno: simb('calendario'),
+        titolo: 'Un mese senza buchi',
+        descrizione: 'Un mese del calendario, dal primo all\'ultimo giorno, senza giorni mancati. Saltati e pause non contano come mancati.',
+        festa: 'Un mese intero senza buchi.',
+      },
+      m.mesePieno ? 1 : 0,
+      1,
+    ),
+    ...QUANTITA.map(([q, titolo]) =>
+      t({ id: `fatti-${q}`, gruppo: 'quantita' as const, segno: n(q), titolo, descrizione: `${q} task completati in tutto.`, festa: `${titolo}, una alla volta.` }, m.completamenti, q),
+    ),
+    t({ id: 'mai-due-volte', gruppo: 'abitudini', segno: simb('ritorno'), titolo: 'Mai due volte', descrizione: 'Dopo un giorno mancato, il giorno dopo ci sei.', festa: 'Un giorno storto è rimasto uno solo.' }, m.maiDueVolte ? 1 : 0, 1),
+    t({ id: 'giorno-minimo', gruppo: 'abitudini', segno: simb('foglia'), titolo: 'Anche il minimo conta', descrizione: 'Completa un Giorno minimo.', festa: 'Giorno minimo completato: nei giorni pesanti conta esserci.' }, m.minimoRiuscito ? 1 : 0, 1),
+    t({ id: 'diario-7', gruppo: 'abitudini', segno: n(7), titolo: 'Sette note', descrizione: 'Scrivi la nota della sera 7 volte.', festa: 'Sette note della sera.' }, m.note, 7),
+    t({ id: 'diario-30', gruppo: 'abitudini', segno: n(30), titolo: 'Trenta note', descrizione: 'Scrivi la nota della sera 30 volte.', festa: 'Trenta note della sera: è un diario.' }, m.note, 30),
+    t({ id: 'studio-10h', gruppo: 'abitudini', segno: simb('timer'), titolo: 'Dieci ore di timer', descrizione: '10 ore registrate con il timer.', festa: 'Dieci ore con il timer.' }, Math.floor(m.minutiStudio / 60), 10),
+    t({ id: 'argomento-finito', gruppo: 'abitudini', segno: simb('curiosita'), titolo: 'Imparato', descrizione: 'Porta a termine un argomento in Curiosità.', festa: 'Un argomento portato a termine.' }, m.argomentiFiniti, 1),
+    t({ id: 'backup', gruppo: 'abitudini', segno: simb('scudo'), titolo: 'Al sicuro', descrizione: 'Fai il primo backup.', festa: 'Primo backup fatto: i tuoi dati sono al sicuro.' }, m.backup ? 1 : 0, 1),
   ];
-  // Uno per area: 25 giorni con almeno una cosa fatta nell'area.
+  // Uno per area: 25 giorni con almeno una cosa fatta nell'area. Testi neutri: l'area può chiamarsi come una persona.
   for (const a of c.aree.filter((x) => !x.archiviata)) {
     out.push(
       t(
-        { id: `area-${a.id}`, gruppo: 'aree', icona: a.emoji, titolo: `${a.nome}, sul serio`, descrizione: `25 giorni con qualcosa fatto in ${a.nome}.`, festa: `${a.nome}: 25 giorni. È parte di te.` },
+        {
+          id: `area-${a.id}`,
+          gruppo: 'aree',
+          segno: simb('area'),
+          areaId: a.id,
+          titolo: `25 giorni per «${a.nome}»`,
+          descrizione: '25 giorni con almeno una cosa fatta in quest\'area.',
+          festa: `«${a.nome}»: 25 giorni con almeno una cosa fatta.`,
+        },
         m.giorniArea.get(a.id) ?? 0,
         25,
       ),

@@ -41,7 +41,7 @@ export function aggiunta(t: Task, giorno: string): Eccezione {
   return { id: id('e'), taskId: t.id, giorno, tipo: 'aggiunta', creatoIl: `${giorno}T10:00:00Z` };
 }
 
-export function pausa(dal: string, al: string): Pausa {
+export function pausa(dal: string, al?: string): Pausa {
   return { id: id('p'), dal, al, creatoIl: `${dal}T10:00:00Z`, aggiornatoIl: `${dal}T10:00:00Z` };
 }
 

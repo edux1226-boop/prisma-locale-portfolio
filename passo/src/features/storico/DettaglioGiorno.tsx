@@ -58,7 +58,7 @@ export function DettaglioGiorno({ giorno }: { giorno: string }) {
   }
 
   const gc = calcolaGiorno(indice, giorno);
-  const pausa = gc.pausa ? pause.find((p) => p.dal <= giorno && giorno <= p.al) : undefined;
+  const pausa = gc.pausa ? pause.find((p) => p.dal <= giorno && (!p.al || giorno <= p.al)) : undefined;
   const ordinate = ordinaVoci(gc.voci);
   const fatti = ordinate.filter((v) => v.completato);
   const nonFatti = ordinate.filter((v) => !v.completato && !v.saltato && v.modo === 'richiesto');

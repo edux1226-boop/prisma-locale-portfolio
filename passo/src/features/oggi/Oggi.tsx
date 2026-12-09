@@ -17,7 +17,10 @@ import { lanciaCoriandoli } from '../../ui/Coriandoli';
 import { vibra } from '../../ui/feedback';
 import { Icona } from '../../ui/Icona';
 import { mostraToast } from '../../ui/toast';
-import { annullaCheck, attivaGiornoMinimo, registra, togliUltimo } from '../azioni';
+import { annullaCheck, attivaGiornoMinimo, pausaDel, registra, terminaPausa, togliUltimo } from '../azioni';
+import { EditorPausa } from '../altro/EditorPausa';
+import { descriviPausa } from '../altro/Pause';
+import { Foglio } from '../../ui/Foglio';
 import { CardRiepilogo } from '../statistiche/CardRiepilogo';
 import { EditorTask, type BozzaTask } from '../task/EditorTask';
 import { CardTask } from './CardTask';
@@ -56,6 +59,7 @@ export function Oggi() {
   const [rapido, setRapido] = useState(false);
   const [editor, setEditor] = useState<{ taskId?: string; bozza?: BozzaTask } | null>(null);
   const [template, setTemplate] = useState(false);
+  const [fermo, setFermo] = useState(false);
   const [chiuse, setChiuse] = useState<string[]>(() => {
     try {
       return JSON.parse(localStorage.getItem(CHIAVE_CHIUSE) ?? '[]') as string[];
@@ -65,6 +69,7 @@ export function Oggi() {
   });
 
   const gc = calcolaGiorno(indice, giorno);
+  const pausaOggi = vista === 'oggi' ? pausaDel(dati.pause, oggi) : undefined;
   const mappaAree = useMemo(() => new Map(aree.map((a) => [a.id, a])), [aree]);
   const serie = useMemo(() => serieGlobale(indice, oggi), [indice, oggi]);
   const adesso = new Date();
@@ -237,18 +242,46 @@ export function Oggi() {
                       </span>
                     </span>
                   </a>
-                  {!gc.pausa && (
-                    <button
-                      type="button"
-                      aria-pressed={gc.minimo}
-                      onClick={() => void attivaGiornoMinimo(repo, impostazioni, oggi, !gc.minimo)}
-                      className={`-ml-1 flex min-h-11 items-center gap-2 rounded-full px-3.5 text-[14px] font-semibold transition-colors ${
-                        gc.minimo ? 'bg-inchiostro text-fondo' : 'bg-superficie text-inchiostro active:bg-premuto'
-                      }`}
-                    >
-                      <Icona nome="foglia" dimensione={18} />
-                      {gc.minimo ? 'Giorno minimo attivo' : 'Giorno minimo'}
-                    </button>
+                  {pausaOggi ? (
+                    <>
+                      <p className="text-[14px] leading-snug text-tenue">
+                        {pausaOggi.motivo ? `${pausaOggi.motivo}, ` : ''}
+                        {descriviPausa(pausaOggi, oggi)}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => void terminaPausa(repo, pausaOggi, oggi)}
+                        className="-ml-1 flex min-h-11 items-center gap-2 rounded-full bg-inchiostro px-3.5 text-[14px] font-semibold text-fondo active:opacity-85"
+                      >
+                        <Icona nome="play" dimensione={16} />
+                        Riparto oggi
+                      </button>
+                    </>
+                  ) : (
+                    !gc.pausa && (
+                      <div className="-ml-1 flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          aria-pressed={gc.minimo}
+                          onClick={() => void attivaGiornoMinimo(repo, impostazioni, oggi, !gc.minimo)}
+                          className={`flex min-h-11 items-center gap-2 rounded-full px-3.5 text-[14px] font-semibold transition-colors ${
+                            gc.minimo ? 'bg-inchiostro text-fondo' : 'bg-superficie text-inchiostro active:bg-premuto'
+                          }`}
+                        >
+                          <Icona nome="foglia" dimensione={18} />
+                          {gc.minimo ? 'Minimo attivo' : 'Giorno minimo'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setFermo(true)}
+                          aria-label="Oggi mi fermo: segna una pausa"
+                          className="flex min-h-11 items-center gap-1.5 rounded-full bg-superficie px-3.5 text-[14px] font-semibold active:bg-premuto"
+                        >
+                          <Icona nome="pausa" dimensione={18} />
+                          Pausa
+                        </button>
+                      </div>
+                    )
                   )}
                 </>
               ) : (
@@ -382,6 +415,9 @@ export function Oggi() {
       <FoglioAzioni voce={voceAzioni} giorno={giorno} onChiudi={() => setAzioni(null)} onModifica={(id) => setEditor({ taskId: id })} />
       <EditorTask aperto={!!editor} onChiudi={() => setEditor(null)} task={dati.task.find((t) => t.id === editor?.taskId)} bozza={editor?.bozza} />
       <FoglioTemplate aperto={template} onChiudi={() => setTemplate(false)} giorno={giorno} />
+      <Foglio aperto={fermo} onChiudi={() => setFermo(false)} titolo="Oggi mi fermo">
+        {fermo && <EditorPausa rapida oggi={oggi} onChiudi={() => setFermo(false)} />}
+      </Foglio>
     </div>
   );
 }

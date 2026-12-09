@@ -16,6 +16,8 @@ import type { Area, DiarioGiorno, Eccezione, Log, Pausa, Revisione, Task } from 
 
 /** Oltre questi giorni un log a posteriori conta nei totali ma non ripara la serie. */
 export const GIORNI_RECUPERO_SERIE = 2;
+/** Una pausa senza fine copre al massimo questi giorni (poi va chiusa o rinnovata). */
+export const PAUSA_APERTA_MAX_GIORNI = 365;
 
 export interface DatiCalcolo {
   task: Task[];
@@ -132,8 +134,10 @@ export function creaIndice(dati: DatiCalcolo): Indice {
 
   const giorniPausa = new Set<GiornoKey>();
   for (const p of dati.pause) {
-    if (p.al < p.dal) continue;
-    for (const g of intervalloGiorni(p.dal, p.al)) giorniPausa.add(g);
+    // Pausa aperta: copre fino a quando l'utente riparte (con un tetto per sicurezza).
+    const al = p.al ?? aggiungiGiorni(p.dal, PAUSA_APERTA_MAX_GIORNI);
+    if (al < p.dal) continue;
+    for (const g of intervalloGiorni(p.dal, al)) giorniPausa.add(g);
   }
 
   for (const t of dati.task) {

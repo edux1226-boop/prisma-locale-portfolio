@@ -59,7 +59,7 @@ export default function Impostazioni() {
       const giorniVeri = new Set(dati.diario.map((d) => d.giorno));
       demo.diario = demo.diario?.filter((d) => !giorniVeri.has(d.giorno));
       await repo.inserisciDemo(demo);
-      mostraToast({ testo: '90 giorni di dati demo pronti' });
+      mostraToast({ testo: '90 giorni di dati demo pronti. I traguardi che sblocchi così sono di prova.', durata: 4200 });
     } finally {
       setDemoInCorso(false);
     }

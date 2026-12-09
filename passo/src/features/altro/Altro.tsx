@@ -23,7 +23,7 @@ function Menu() {
       <div className="px-4">
         <Gruppo>
           <Riga icona={<Icona nome="calendarioPiu" />} titolo="I tuoi task" sotto={`${attivi} attivi, template e archivio`} href="/altro/task" />
-          <Riga icona={<Icona nome="coppa" />} titolo="Traguardi" sotto={`${traguardi.filter((t) => !t.demo).length} sbloccati`} href="/altro/traguardi" />
+          <Riga icona={<Icona nome="coppa" />} titolo="Traguardi" sotto={traguardi.length === 1 ? "1 sbloccato" : `${traguardi.length} sbloccati`} href="/altro/traguardi" />
           <Riga icona={<Icona nome="virgolette" />} titolo="Frasi" sotto="Preferite e le tue" href="/altro/frasi" />
           <Riga icona={<Icona nome="pausa" />} titolo="Giorni di pausa" sotto="Vacanza, malattia: la serie non si rompe" href="/altro/pause" />
         </Gruppo>

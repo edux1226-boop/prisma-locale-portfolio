@@ -120,7 +120,8 @@ export interface Eccezione {
 export interface Pausa extends Tracciato {
   id: string;
   dal: GiornoKey;
-  al: GiornoKey;
+  /** Ultimo giorno incluso. Assente: "fino a quando riparto", la chiude "Riparto oggi". */
+  al?: GiornoKey;
   motivo?: string;
 }
 

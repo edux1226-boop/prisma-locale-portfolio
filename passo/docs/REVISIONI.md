@@ -112,3 +112,25 @@ Giudizio del revisore: "solida e onesta". Sei punti, tutti accolti:
 5. **Testi.** Niente confronti finti quando il periodo prima è vuoto; "all'8 dic", "l'89%",
    "la domenica"; i minuti sopra l'ora sempre in ore.
 6. **Ritmo con pochi dati.** Sotto la soglia niente barre, solo il testo.
+
+## M4 — Motivazione (traguardi, frasi, pause)
+
+**Cosa ha detto il revisore**
+1. «Quelle senza firma sono scritte per Passo» non era vero: diverse frasi erano di altri (James Clear, Jim Rohn, Jim Ryun, «fatto è meglio di perfetto», «non rompere la catena»…).
+2. Il traguardo per l'area «Giorgia» («Giorgia, sul serio», «È parte di te») è imbarazzante se lo vede lei.
+3. Testi dei traguardi: «Mai due volte: rimettiti in pari» dice il contrario della regola; due «Cento»; «Un mese» e «Il primo mese pieno» si confondono; «Pochi ci arrivano» è inventato; titoli da coach.
+4. Dopo «Genera dati demo» parte la festa per 14 traguardi finti, e con i dati demo anche gli sblocchi veri finivano marcati demo.
+5. Le pause non sono comode quando stai male: servono un accesso da Oggi, una fine aperta («fino a quando riparto») e nessun motivo preselezionato.
+6. Le medaglie con 24 emoji sono la parte più generica; la griglia a due colonne lascia buchi.
+In più: togliere «Settimana perfetta», che spinge al perfezionismo.
+
+**Cosa ho fatto**
+- Frasi: riscritte le 15 righe prese da altri o declinate al maschile; Seneca ora è «Riprenditi te stesso»; la nota dice onestamente che le frasi senza firma «non sono citazioni, a volte vicine a modi di dire comuni».
+- Traguardi: testi neutri per le aree («25 giorni per «Giorgia»»), titoli distinti (Tre/Sette/Trenta/Cento di fila; Cento/Cinquecento/Mille cose fatte; «Un mese senza buchi»), «Mai due volte: dopo un giorno mancato, il giorno dopo ci sei». «Settimana perfetta» tolta.
+- Medaglie tipografiche: numero in inchiostro pieno (o icona di linea), tratteggiate se da prendere; colore solo per le aree. Elenco a righe, senza buchi.
+- Sentinella: i traguardi si calcolano due volte. Quelli raggiunti con i soli dati veri si festeggiano (e sostituiscono uno sblocco demo); quelli raggiunti solo grazie alla demo si salvano in silenzio, marcati demo. Il toast della demo lo dice.
+- Pause: `al` facoltativo («Senza data», con tetto di 365 giorni nel calcolo), «Solo oggi», «Una data». Su Oggi c'è il pulsante «Pausa» accanto a Giorno minimo; durante la pausa l'anello dice «Giorno di pausa» e c'è «Riparto oggi». Nessun motivo preselezionato. Accorciare una pausa vecchia non tocca i giorni prima della finestra di recupero.
+- Test: pausa aperta in `piano.test.ts`; `traguardi.test.ts` aggiornato.
+
+**Dove non ero d'accordo**
+- Ho tenuto «Il prossimo» in cima ai traguardi, ma senza il blocco nero: ora è una riga con la medaglia tratteggiata, così non urla.

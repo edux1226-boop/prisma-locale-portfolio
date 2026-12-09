@@ -213,6 +213,18 @@ describe('Giorno minimo e pause', () => {
     expect(rientroDaPausa(ix, '2026-11-05')).toBe(true);
     expect(rientroDaPausa(ix, '2026-11-04')).toBe(false);
   });
+
+  it('una pausa aperta copre i giorni finché non la chiudi', () => {
+    const t = task();
+    const ix = indice({ task: [t], pause: [pausa('2026-11-03')] });
+    expect(calcolaGiorno(ix, '2026-11-02').pausa).toBe(false);
+    expect(calcolaGiorno(ix, '2026-11-03').pausa).toBe(true);
+    expect(calcolaGiorno(ix, '2026-12-20').pausa).toBe(true);
+    // Chiusa con "Riparto oggi" il 6: dal 6 si conta di nuovo.
+    const chiusa = indice({ task: [t], pause: [pausa('2026-11-03', '2026-11-05')] });
+    expect(calcolaGiorno(chiusa, '2026-11-06').pausa).toBe(false);
+    expect(rientroDaPausa(chiusa, '2026-11-06')).toBe(true);
+  });
 });
 
 describe('log a posteriori', () => {

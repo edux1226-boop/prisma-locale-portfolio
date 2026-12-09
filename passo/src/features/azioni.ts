@@ -5,7 +5,7 @@
 import { aggiungiGiorni, giornoLogico, type GiornoKey } from '../domain/giorno';
 import { adessoIso, nuovoId } from '../domain/id';
 import { conNuovaRevisione } from '../domain/ricorrenza';
-import type { Eccezione, Impostazioni, Log, Revisione, Task } from '../domain/tipi';
+import type { Eccezione, Impostazioni, Log, Pausa, Revisione, Task } from '../domain/tipi';
 import type { Repository } from '../data/repository';
 import { mostraToast } from '../ui/toast';
 import { vibra } from '../ui/feedback';
@@ -139,4 +139,18 @@ export async function attivaGiornoMinimo(repo: Repository, imp: Impostazioni, gi
     testo: attivo ? 'Giorno minimo attivo: contano solo gli essenziali' : 'Giorno minimo disattivato',
     annulla: () => repo.salvaImpostazioni({ giorniMinimi: prima }),
   });
+}
+
+/** "Riparto oggi": la pausa finisce ieri (o sparisce, se cominciava oggi). */
+export async function terminaPausa(repo: Repository, p: Pausa, oggi: GiornoKey) {
+  const prima = p;
+  if (p.dal >= oggi) await repo.eliminaPausa(p.id);
+  else await repo.salvaPausa({ ...p, al: aggiungiGiorni(oggi, -1), aggiornatoIl: adessoIso() });
+  vibra('successo');
+  conToast('Pausa finita: da oggi si riparte', () => repo.salvaPausa(prima));
+}
+
+/** La pausa che copre `giorno`, se c'è. */
+export function pausaDel(pause: Pausa[], giorno: GiornoKey): Pausa | undefined {
+  return pause.find((p) => p.dal <= giorno && (!p.al || giorno <= p.al));
 }
