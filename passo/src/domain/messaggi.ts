@@ -68,7 +68,7 @@ export function messaggiOggi(c: ContestoMessaggi): Messaggio[] {
   const oggiCalc = calcolaGiorno(ix, oggi);
 
   if (rientroDaPausa(ix, oggi)) {
-    out.push({ id: `rientro:${oggi}`, tipo: 'rientro', titolo: 'Bentornato', testo: 'Si riparte da qui, con calma. La pausa non ha toccato la tua serie.', chiudibile: true });
+    out.push({ id: `rientro:${oggi}`, tipo: 'rientro', titolo: 'Eccoti di nuovo', testo: 'Si riparte da qui, con calma. La pausa non ha toccato la tua serie.', chiudibile: true });
   }
 
   const ieri = calcolaGiorno(ix, aggiungiGiorni(oggi, -1));

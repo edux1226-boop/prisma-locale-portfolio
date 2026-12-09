@@ -9,7 +9,7 @@ export const ENERGIA = ['🪫', '🥱', '😌', '💪', '⚡'];
 export const ENERGIA_DESCR = ['a terra', 'bassa', 'normale', 'buona', 'altissima'];
 
 /** Umore, energia e una nota. Si salva da sola. Montala con `key={giorno}`. */
-export function Riflessione({ giorno, diario }: { giorno: string; diario?: DiarioGiorno }) {
+export function Riflessione({ giorno, diario, titolo = "Com'è andata oggi?" }: { giorno: string; diario?: DiarioGiorno; titolo?: string }) {
   const repo = useRepo();
   const [nota, setNota] = useState(diario?.nota ?? '');
   const [salvato, setSalvato] = useState(false);
@@ -38,7 +38,7 @@ export function Riflessione({ giorno, diario }: { giorno: string; diario?: Diari
     <section className="rounded-[var(--radius-gruppo)] bg-superficie p-4" aria-labelledby="titolo-riflessione">
       <div className="mb-3 flex items-baseline justify-between">
         <h2 id="titolo-riflessione" className="text-[19px] font-bold tracking-tight">
-          Com'è andata oggi?
+          {titolo}
         </h2>
         <span className={`text-[13px] text-tenue transition-opacity ${salvato ? 'opacity-100' : 'opacity-0'}`} aria-live="polite">
           {salvato ? 'Salvato' : ''}

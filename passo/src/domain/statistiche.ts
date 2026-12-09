@@ -55,6 +55,11 @@ export function minutiVoce(v: Voce): number {
   return v.completato ? (v.rev.durataStimataMin ?? 0) : 0;
 }
 
+/** Minuti stimati se la voce venisse completata (per pianificare). */
+export function minutiPrevisti(v: Voce): number {
+  return minutiVoce({ ...v, quantita: v.obiettivo, completato: true });
+}
+
 export interface GiornoStat {
   giorno: GiornoKey;
   percentuale: number | null;

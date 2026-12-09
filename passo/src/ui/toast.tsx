@@ -41,7 +41,7 @@ export function ToastHost() {
   const t = useToast();
   useEffect(() => {
     if (!t) return;
-    const id = window.setTimeout(() => chiudiToast(t.id), t.durata ?? (t.annulla ? 5000 : 2600));
+    const id = window.setTimeout(() => chiudiToast(t.id), t.durata ?? (t.annulla ? 4000 : 2400));
     return () => window.clearTimeout(id);
   }, [t]);
 

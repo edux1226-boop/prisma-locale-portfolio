@@ -48,3 +48,25 @@ palestra è vera") e ha trovato tre casi limite, tutti accolti:
 2. **"X volte a settimana" con giorni di pausa**: la quota scala sui giorni fuori pausa.
 3. **Pausa messa a posteriori**: si può, ma al massimo 2 giorni indietro (come i log a
    posteriori per la serie), così non diventa una gomma per cancellare la serie.
+
+## M1 · Schermata Oggi (revisione su screenshot)
+
+Il revisore ha guardato Oggi, il foglio azioni, l'elenco task e l'editor. Cinque punti, tutti accolti:
+
+1. **Il "+" fisso stava accanto ai "+" dei contatori** e copriva i "⋯" dell'ultima riga: rischio
+   di tocchi sbagliati. → Niente FAB: il "+" sta accanto a Oggi/Domani in alto, e in fondo alla
+   lista c'è la riga "Aggiungi un task".
+2. **I task finivano sotto la piega.** → Anello più piccolo (108 px) con i numeri a fianco,
+   nota dopo mezzanotte in una riga ("Ancora martedì: la giornata finisce alle 04:00"),
+   in cima al massimo un messaggio; backup e promemoria scendono sotto la lista.
+3. **"21%" e "0 di 2" sembravano contraddirsi** (i contatori a metà contano in proporzione).
+   → Al centro solo la percentuale; accanto "X di N fatti · K a metà". Su Domani: "N task ·
+   circa X h" dalle durate stimate.
+4. **"Ancora sveglio, Edo?" suonava come un rimprovero.** → "Buonanotte, Edo" tra l'1 e le 5.
+   (Il campo data in formato americano negli screenshot è un artefatto del browser headless:
+   sul telefono il selettore usa la lingua del sistema.)
+5. **La riga "Template · Tutti i task" era rumore.** → Tolta. "Applica un template" compare nel
+   foglio del nuovo task e nella vista Domani, solo se esistono template; "Tutti i task" resta in Altro.
+
+Più due ritocchi all'onboarding: i task scritti a mano hanno lo stesso aspetto delle proposte,
+e le aree vanno a capo invece di scorrere tagliate. Il toast con "Annulla" dura 4 secondi.

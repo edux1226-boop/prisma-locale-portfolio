@@ -4,6 +4,7 @@ import { adessoIso, nuovoId } from '../../domain/id';
 import type { Task } from '../../domain/tipi';
 import { Pulsante, Segmentato } from '../../ui/base';
 import { Foglio } from '../../ui/Foglio';
+import { Icona } from '../../ui/Icona';
 import { mostraToast } from '../../ui/toast';
 import { ChipArea, type BozzaTask } from '../task/EditorTask';
 
@@ -15,15 +16,25 @@ export function NuovoRapido({
   onChiudi,
   giorno,
   onAltreOpzioni,
+  onTemplate,
 }: {
   aperto: boolean;
   onChiudi: () => void;
   giorno: string;
   onAltreOpzioni: (b: BozzaTask) => void;
+  /** Se ci sono template salvati: apre la scelta del template di giornata. */
+  onTemplate?: () => void;
 }) {
   return (
     <Foglio aperto={aperto} onChiudi={onChiudi} titolo="Nuovo task">
       {aperto && <Modulo giorno={giorno} onChiudi={onChiudi} onAltreOpzioni={onAltreOpzioni} />}
+      {aperto && onTemplate && (
+        <button type="button" onClick={onTemplate} className="mt-3 flex min-h-12 w-full items-center gap-3 rounded-2xl bg-superficie-2 px-4 text-left text-[15px] font-semibold active:bg-filo">
+          <Icona nome="modello" dimensione={19} />
+          <span className="flex-1">Applica un template di giornata</span>
+          <Icona nome="destra" dimensione={17} className="text-tenue" />
+        </button>
+      )}
     </Foglio>
   );
 }
@@ -86,7 +97,7 @@ function Modulo({ giorno, onChiudi, onAltreOpzioni }: { giorno: string; onChiudi
         autoComplete="off"
         aria-label="Cosa vuoi fare"
       />
-      <div className="scorri-nascosto -mx-5 flex gap-2 overflow-x-auto px-5" role="group" aria-label="Area">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Area">
         {attive.map((a) => (
           <ChipArea key={a.id} area={a} attivo={a.id === areaId} onClick={() => setAreaId(a.id)} />
         ))}

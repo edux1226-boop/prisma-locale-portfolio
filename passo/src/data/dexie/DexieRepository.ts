@@ -227,7 +227,7 @@ export class DexieRepository implements Repository {
 
   importa(dati: BackupDati) {
     return scrivi(async () => {
-            await this.db.transaction('rw', this.tutte(), async () => {
+      await this.db.transaction('rw', this.tutte(), async () => {
         for (const n of NOMI_TABELLE) {
           const tab = this.tab(n);
           await tab.clear();
@@ -243,7 +243,7 @@ export class DexieRepository implements Repository {
 
   inserisciDemo(dati: Partial<Tabelle>) {
     return scrivi(async () => {
-            await this.db.transaction('rw', this.tutte(), async () => {
+      await this.db.transaction('rw', this.tutte(), async () => {
         for (const n of NOMI_TABELLE) {
           const righe = dati[n];
           if (righe?.length) await this.tab(n).bulkPut(righe);
@@ -271,7 +271,7 @@ export class DexieRepository implements Repository {
 
   resetTotale() {
     return scrivi(async () => {
-            await this.db.transaction('rw', this.tutte(), async () => {
+      await this.db.transaction('rw', this.tutte(), async () => {
         for (const n of NOMI_TABELLE) await this.tab(n).clear();
         const adesso = adessoIso();
         await this.db.impostazioni.put({ ...IMPOSTAZIONI_PREDEFINITE, aggiornatoIl: adesso });

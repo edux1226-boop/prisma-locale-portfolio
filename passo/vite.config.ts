@@ -3,8 +3,12 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { readFileSync } from 'node:fs';
+
+const versione = (JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }).version;
 
 export default defineConfig({
+  define: { __VERSIONE__: JSON.stringify(versione) },
   plugins: [
     react(),
     tailwindcss(),
@@ -23,8 +27,8 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#f7f3ec',
-        theme_color: '#f7f3ec',
+        background_color: '#f1f2ee',
+        theme_color: '#f1f2ee',
         categories: ['productivity', 'lifestyle', 'health'],
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },

@@ -8,6 +8,7 @@ import { aggiungiGiorni, formatoOra, giornoADate, giornoCalendario, partiOrologi
 import { messaggiOggi, type Messaggio } from '../../domain/messaggi';
 import { calcolaGiorno, ordinaVoci, vociPrincipali, vociSettimana, type Voce } from '../../domain/piano';
 import { serieGlobale } from '../../domain/serie';
+import { minutiPrevisti } from '../../domain/statistiche';
 import type { Area } from '../../domain/tipi';
 import { Pulsante, Segmentato, Vuoto } from '../../ui/base';
 import { AnelloGiorno } from '../../ui/Anello';
@@ -27,11 +28,18 @@ import { Riflessione } from './Riflessione';
 import { FoglioTemplate } from '../task/Template';
 
 const CHIAVE_CHIUSE = 'passo:aree-chiuse';
+const SECONDARI = new Set<Messaggio['tipo']>(['backup', 'mattina', 'sera']);
+
+function durata(min: number): string {
+  if (min < 60) return `${min} min`;
+  const h = Math.floor(min / 60);
+  const r = min % 60;
+  return r === 0 ? `${h} h` : `${h} h ${r}`;
+}
 
 function saluto(ora: number, nome?: string): string {
-  const base = ora >= 4 && ora < 13 ? 'Buongiorno' : ora >= 13 && ora < 18 ? 'Buon pomeriggio' : ora >= 18 ? 'Buonasera' : 'Ancora sveglio';
+  const base = ora >= 5 && ora < 13 ? 'Buongiorno' : ora >= 13 && ora < 18 ? 'Buon pomeriggio' : ora >= 18 ? 'Buonasera' : 'Buonanotte';
   const n = nome?.trim();
-  if (base === 'Ancora sveglio') return n ? `Ancora sveglio, ${n}?` : 'Ancora sveglio?';
   return n ? `${base}, ${n}` : base;
 }
 
@@ -80,6 +88,9 @@ export function Oggi() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [indice, oggi, impostazioni, vista, dati.log.length, diarioOggi, orologio.ora],
   );
+  // In cima solo ciò che cambia il modo di affrontare la giornata; il resto dopo i task.
+  const inCima = messaggi.filter((x) => !SECONDARI.has(x.tipo)).slice(0, 1);
+  const inFondo = messaggi.filter((x) => SECONDARI.has(x.tipo)).slice(0, 1);
   const daRecuperare = new Set(messaggi.find((x) => x.tipo === 'mai-due-volte')?.taskIds ?? []);
 
   const principali = ordinaVoci(vociPrincipali(gc));
@@ -89,6 +100,9 @@ export function Oggi() {
     .sort((a, b) => (mappaAree.get(a.areaId)?.ordine ?? 99) - (mappaAree.get(b.areaId)?.ordine ?? 99) || a.task.ordine - b.task.ordine);
   const percentuale = gc.percentuale === null ? null : Math.round(gc.percentuale);
   const fatti = vociAnello.filter((v) => v.completato).length;
+  const aMeta = vociAnello.filter((v) => !v.completato && v.frazione > 0).length;
+  const minutiDomani = vociAnello.reduce((s, v) => s + minutiPrevisti(v), 0);
+  const haTemplate = dati.template.length > 0;
 
   // Celebrazione quando la giornata arriva al 100% (solo se succede adesso, non all'apertura).
   const precedente = useRef<{ giorno: string; p: number | null } | null>(null);
@@ -140,15 +154,14 @@ export function Oggi() {
     <div className="pb-6">
       <header className="px-5 pt-5">
         <p className="text-[15px] font-medium text-tenue">{saluto(orologio.ora, impostazioni.nome)}</p>
-        <h1 className="titolo-display mt-0.5 text-[36px]">{maiuscola(format(giornoADate(giorno), 'EEEE d MMMM', { locale: it }))}</h1>
+        <h1 className="titolo-display mt-0.5 text-[34px]">{maiuscola(format(giornoADate(giorno), 'EEEE d MMMM', { locale: it }))}</h1>
         {dopoMezzanotte && vista === 'oggi' && (
-          <p className="mt-1.5 text-[14.5px] leading-snug text-tenue">
-            Sono le {formatoOra(orologio.ora * 60 + orologio.minuto)}: per Passo è ancora {format(giornoADate(oggi), 'EEEE', { locale: it })}.
-            <br />
-            La giornata finisce alle {formatoOra(impostazioni.fineGiornataMin)}.
+          <p className="mt-1 text-[14px] leading-snug text-tenue">
+            Ancora {format(giornoADate(oggi), 'EEEE', { locale: it })}: la giornata finisce alle {formatoOra(impostazioni.fineGiornataMin)}.
           </p>
         )}
-        <div className="mt-4">
+        <div className="mt-3.5 flex items-center gap-2">
+          <div className="min-w-0 flex-1">
           <Segmentato
             etichetta="Giorno"
             valore={vista}
@@ -158,6 +171,15 @@ export function Oggi() {
               { valore: 'domani', testo: 'Domani' },
             ]}
           />
+          </div>
+          <button
+            type="button"
+            onClick={() => setRapido(true)}
+            aria-label={vista === 'oggi' ? 'Aggiungi un task per oggi' : 'Aggiungi un task per domani'}
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-inchiostro text-fondo transition-transform active:scale-90"
+          >
+            <Icona nome="piu" dimensione={22} tratto={2.2} />
+          </button>
         </div>
       </header>
 
@@ -174,39 +196,45 @@ export function Oggi() {
         />
       ) : (
         <>
-          <section className="mt-5 flex items-center gap-5 px-5" aria-label="Andamento della giornata">
-            <AnelloGiorno voci={vociAnello} aree={mappaAree}>
+          <section className="mt-4 flex items-center gap-5 px-5" aria-label="Andamento della giornata">
+            <AnelloGiorno voci={vociAnello} aree={mappaAree} dimensione={108} spessore={10}>
               {gc.pausa ? (
                 <span className="px-4 text-[15px] leading-tight font-semibold text-tenue">Giorno di pausa</span>
               ) : vista === 'domani' ? (
                 <span>
-                  <span className="titolo-display block text-[34px]">{vociAnello.length}</span>
-                  <span className="mt-0.5 block text-[13px] text-tenue">in programma</span>
+                  <span className="titolo-display block text-[30px]">{vociAnello.length}</span>
+                  <span className="block text-[12.5px] text-tenue">task</span>
                 </span>
               ) : percentuale === null ? (
-                <span className="px-5 text-[14px] leading-tight text-tenue">Niente in programma</span>
+                <span className="px-4 text-[13px] leading-tight text-tenue">Niente in programma</span>
               ) : (
-                <span>
-                  <span className="titolo-display block text-[34px]">
-                    {percentuale}
-                    <span className="text-[20px] text-tenue">%</span>
-                  </span>
-                  <span className="mt-0.5 block text-[13px] text-tenue">
-                    {fatti} di {vociAnello.length}
-                  </span>
+                <span className="titolo-display block text-[30px]">
+                  {percentuale}
+                  <span className="text-[18px] text-tenue">%</span>
                 </span>
               )}
             </AnelloGiorno>
-            <div className="min-w-0 flex-1 space-y-2.5">
+            <div className="min-w-0 flex-1 space-y-2">
               {vista === 'oggi' ? (
                 <>
-                  <a href="/statistiche" className="flex items-center gap-2 rounded-xl py-1 active:opacity-70">
-                    <Icona nome="fiamma" dimensione={22} className={serie.attuale > 0 ? 'text-[var(--corallo)]' : 'text-tenue'} />
-                    <span className="leading-tight">
-                      <span className="block text-[17px] font-bold">
-                        {serie.attuale} {serie.attuale === 1 ? 'giorno' : 'giorni'}
+                  {!gc.pausa && vociAnello.length > 0 && (
+                    <p className="text-[15px] leading-tight">
+                      <span className="font-bold">
+                        {fatti} di {vociAnello.length} {vociAnello.length === 1 ? 'fatto' : 'fatti'}
                       </span>
-                      <span className="text-[13px] text-tenue">{serie.record > serie.attuale ? `record ${serie.record}` : serie.attuale > 0 ? 'il tuo record' : 'la serie parte oggi'}</span>
+                      {aMeta > 0 && <span className="text-tenue"> · {aMeta} a metà</span>}
+                    </p>
+                  )}
+                  <a href="/statistiche" className="flex items-center gap-1.5 rounded-xl active:opacity-70">
+                    <Icona nome="fiamma" dimensione={19} className={serie.attuale > 0 ? 'text-[var(--corallo)]' : 'text-tenue'} />
+                    <span className="text-[14.5px] leading-tight">
+                      <span className="font-semibold">
+                        {serie.attuale} {serie.attuale === 1 ? 'giorno' : 'giorni'} di fila
+                      </span>
+                      <span className="text-tenue">
+                        {' · '}
+                        {serie.record > serie.attuale ? `record ${serie.record}` : serie.attuale > 0 ? 'record' : 'si parte'}
+                      </span>
                     </span>
                   </a>
                   {!gc.pausa && (
@@ -214,7 +242,7 @@ export function Oggi() {
                       type="button"
                       aria-pressed={gc.minimo}
                       onClick={() => void attivaGiornoMinimo(repo, impostazioni, oggi, !gc.minimo)}
-                      className={`flex min-h-11 items-center gap-2 rounded-full px-3.5 text-[14px] font-semibold transition-colors ${
+                      className={`-ml-1 flex min-h-11 items-center gap-2 rounded-full px-3.5 text-[14px] font-semibold transition-colors ${
                         gc.minimo ? 'bg-inchiostro text-fondo' : 'bg-superficie text-inchiostro active:bg-premuto'
                       }`}
                     >
@@ -224,25 +252,25 @@ export function Oggi() {
                   )}
                 </>
               ) : (
-                <p className="text-[15px] leading-snug text-tenue">
-                  Pianifica stasera, domattina devi solo cominciare.
-                </p>
+                <>
+                  <p className="text-[15px] leading-tight font-bold">
+                    {vociAnello.length} task
+                    {minutiDomani > 0 && <span className="font-normal text-tenue"> · circa {durata(minutiDomani)}</span>}
+                  </p>
+                  <p className="text-[14px] leading-snug text-tenue">Pianifica stasera, domattina devi solo cominciare.</p>
+                  {haTemplate && (
+                    <button type="button" onClick={() => setTemplate(true)} className="-ml-1 flex min-h-11 items-center gap-2 rounded-full bg-superficie px-3.5 text-[14px] font-semibold active:bg-premuto">
+                      <Icona nome="modello" dimensione={18} />
+                      Applica un template
+                    </button>
+                  )}
+                </>
               )}
             </div>
           </section>
 
-          <div className="mt-6 space-y-3 px-4">
-            <AnimatePresence initial={false}>
-              {messaggi.slice(0, 2).map((msg) => (
-                <m.div key={msg.id} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.25 }}>
-                  {msg.tipo === 'riepilogo-mese' || msg.tipo === 'riepilogo-anno' ? (
-                    <CardRiepilogo idMese={msg.id} onChiudi={() => chiudiMessaggio(msg)} />
-                  ) : (
-                    <Banner msg={msg} onChiudi={() => chiudiMessaggio(msg)} onAzione={msg.tipo === 'backup' ? () => naviga('/altro/backup') : undefined} />
-                  )}
-                </m.div>
-              ))}
-            </AnimatePresence>
+          <div className="mt-4 space-y-3 px-4">
+            <Messaggi lista={inCima} onChiudi={chiudiMessaggio} onBackup={() => naviga('/altro/backup')} />
             {vista === 'oggi' && impostazioni.mostraFrase && <FraseGiorno />}
           </div>
 
@@ -279,7 +307,7 @@ export function Oggi() {
             {gruppi.length === 0 && (
               <div className="rounded-[var(--radius-gruppo)] bg-superficie px-5 py-6 text-center">
                 <p className="text-[16px] font-semibold">{vista === 'oggi' ? 'Niente in programma per oggi' : 'Domani è ancora libero'}</p>
-                <p className="mt-1 text-[14.5px] text-tenue">{vista === 'oggi' ? 'Aggiungi qualcosa con il +, o goditi la giornata.' : 'Aggiungi un task o applica un template di giornata.'}</p>
+                <p className="mt-1 text-[14.5px] text-tenue">{vista === 'oggi' ? 'Aggiungi qualcosa, o goditi la giornata.' : 'Aggiungi un task o applica un template di giornata.'}</p>
               </div>
             )}
 
@@ -314,38 +342,38 @@ export function Oggi() {
               />
             )}
 
-            <div className="flex gap-2 pt-1">
-              <Pulsante variante="fantasma" icona="modello" className="flex-1 text-[15px]" onClick={() => setTemplate(true)}>
-                Template
-              </Pulsante>
-              <Pulsante variante="fantasma" icona="calendarioPiu" className="flex-1 text-[15px]" onClick={() => naviga('/altro/task')}>
-                Tutti i task
-              </Pulsante>
-            </div>
+            <button
+              type="button"
+              onClick={() => setRapido(true)}
+              className="flex min-h-13 w-full items-center gap-3 rounded-[var(--radius-gruppo)] border border-dashed border-filo px-4 text-left text-[15.5px] font-semibold text-tenue active:bg-premuto"
+            >
+              <Icona nome="piu" dimensione={20} tratto={2.2} />
+              {vista === 'oggi' ? 'Aggiungi un task' : 'Aggiungi un task per domani'}
+            </button>
           </div>
 
+          {inFondo.length > 0 && (
+            <div className="mt-3 space-y-3 px-4">
+              <Messaggi lista={inFondo} onChiudi={chiudiMessaggio} onBackup={() => naviga('/altro/backup')} />
+            </div>
+          )}
+
           {vista === 'oggi' && (
-            <div className="mt-4 px-4">
+            <div className="mt-3 px-4">
               <Riflessione key={oggi} giorno={oggi} diario={diarioOggi} />
             </div>
           )}
         </>
       )}
 
-      <button
-        type="button"
-        onClick={() => setRapido(true)}
-        aria-label={vista === 'oggi' ? 'Aggiungi un task per oggi' : 'Aggiungi un task per domani'}
-        className="fixed right-5 z-30 grid size-16 place-items-center rounded-full bg-inchiostro text-fondo shadow-[0_12px_28px_-10px_rgb(0_0_0/0.55)] transition-transform active:scale-90"
-        style={{ bottom: 'calc(var(--altezza-tab) + var(--sicura-basso) + 16px)' }}
-      >
-        <Icona nome="piu" dimensione={28} tratto={2.2} />
-      </button>
-
       <NuovoRapido
         aperto={rapido}
         onChiudi={() => setRapido(false)}
         giorno={giorno}
+        onTemplate={haTemplate ? () => {
+          setRapido(false);
+          setTemplate(true);
+        } : undefined}
         onAltreOpzioni={(b) => {
           setRapido(false);
           setEditor({ bozza: b });
@@ -468,6 +496,22 @@ function QuestaSettimana({
         })}
       </ul>
     </section>
+  );
+}
+
+function Messaggi({ lista, onChiudi, onBackup }: { lista: Messaggio[]; onChiudi: (m: Messaggio) => void; onBackup: () => void }) {
+  return (
+    <AnimatePresence initial={false}>
+      {lista.map((msg) => (
+        <m.div key={msg.id} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.25 }}>
+          {msg.tipo === 'riepilogo-mese' || msg.tipo === 'riepilogo-anno' ? (
+            <CardRiepilogo idMese={msg.id} onChiudi={() => onChiudi(msg)} />
+          ) : (
+            <Banner msg={msg} onChiudi={() => onChiudi(msg)} onAzione={msg.tipo === 'backup' ? onBackup : undefined} />
+          )}
+        </m.div>
+      ))}
+    </AnimatePresence>
   );
 }
 

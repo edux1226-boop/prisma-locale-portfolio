@@ -37,7 +37,8 @@ function Contenuto({ voce, giorno, onChiudi, onModifica }: { voce: Voce; giorno:
   const [quantita, setQuantita] = useState('');
   const t = voce.task;
   const futuro = giorno > oggi;
-  const quando = futuro ? 'domani' : 'oggi';
+  const passato = giorno < oggi;
+  const quando = futuro ? 'domani' : passato ? 'quel giorno' : 'oggi';
   const unitaTimer = t.tipo === 'contatore' && /^(min|minuti|pomodori|pomodoro)$/i.test(t.unita ?? '');
   const eccDelGiorno = eccezioni.filter((e) => e.taskId === t.id && e.giorno === giorno);
 
@@ -94,7 +95,7 @@ function Contenuto({ voce, giorno, onChiudi, onModifica }: { voce: Voce; giorno:
       <div className="divide-y divide-filo">
         <Riga icona={<Icona nome="matita" />} titolo="Modifica" onClick={() => { onChiudi(); onModifica(t.id); }} />
         {!futuro && t.tipo === 'contatore' && !voce.saltato && <Riga icona={<Icona nome="piu" />} titolo="Inserisci una quantità" sotto="Per aggiungere 45 minuti in un colpo solo" onClick={() => setModo('quantita')} />}
-        {!futuro && unitaTimer && <Riga icona={<Icona nome="timer" />} titolo="Avvia il timer" sotto="Alla fine aggiunge da solo minuti o pomodori" onClick={() => { onChiudi(); naviga(`/curiosita/timer?task=${t.id}`); }} />}
+        {giorno === oggi && unitaTimer && <Riga icona={<Icona nome="timer" />} titolo="Avvia il timer" sotto="Alla fine aggiunge da solo minuti o pomodori" onClick={() => { onChiudi(); naviga(`/curiosita/timer?task=${t.id}`); }} />}
         {voce.saltato || eccDelGiorno.some((e) => e.tipo === 'salto') ? (
           <Riga
             icona={<Icona nome="annulla" />}
@@ -107,7 +108,7 @@ function Contenuto({ voce, giorno, onChiudi, onModifica }: { voce: Voce; giorno:
         ) : (
           voce.quantita === 0 && <Riga icona={<Icona nome="salta" />} titolo={`Salta ${quando}`} sotto="Con un motivo, se vuoi" onClick={() => setModo('salta')} />
         )}
-        {!futuro && voce.quantita === 0 && !voce.saltato && <Riga icona={<Icona nome="domani" />} titolo="Sposta a domani" onClick={fatto(() => spostaADomani(repo, t, oggi))} />}
+        {giorno === oggi && voce.quantita === 0 && !voce.saltato && <Riga icona={<Icona nome="domani" />} titolo="Sposta a domani" onClick={fatto(() => spostaADomani(repo, t, oggi))} />}
         {voce.aggiunta && (
           <Riga
             icona={<Icona nome="chiudi" />}

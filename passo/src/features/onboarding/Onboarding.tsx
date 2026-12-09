@@ -133,15 +133,18 @@ export function Onboarding() {
             </li>
           );
         })}
-        {miei.map((t, i) => (
-          <li key={i} className="flex min-h-14 items-center gap-3 rounded-2xl bg-superficie px-4">
-            <span aria-hidden="true">{aree.find((a) => a.id === t.areaId)?.emoji}</span>
-            <span className="flex-1">{t.titolo}</span>
-            <button type="button" aria-label={`Togli ${t.titolo}`} onClick={() => setMiei(miei.filter((_, j) => j !== i))} className="grid size-11 place-items-center text-tenue">
-              <Icona nome="chiudi" dimensione={18} />
-            </button>
-          </li>
-        ))}
+        {miei.map((t, i) => {
+          const a = aree.find((x) => x.id === t.areaId);
+          return (
+            <li key={i} style={stileArea(a)} className="flex min-h-14 items-center gap-3 rounded-2xl border-[1.5px] border-[var(--a)] bg-[var(--a-v)] pr-1 pl-4">
+              <span className="text-[20px]" aria-hidden="true">{a?.emoji}</span>
+              <span className="flex-1 text-[15.5px] font-medium">{t.titolo}</span>
+              <button type="button" aria-label={`Togli ${t.titolo}`} onClick={() => setMiei(miei.filter((_, j) => j !== i))} className="grid size-11 place-items-center rounded-full text-tenue active:bg-premuto">
+                <Icona nome="chiudi" dimensione={18} />
+              </button>
+            </li>
+          );
+        })}
       </ul>
       <form
         className="mt-4 space-y-3 rounded-2xl bg-superficie p-4"
@@ -153,7 +156,7 @@ export function Onboarding() {
         }}
       >
         <input className="campo" value={mio} onChange={(e) => setMio(e.target.value)} placeholder="Scrivi un tuo task (ogni giorno)" maxLength={80} aria-label="Un tuo task" />
-        <div className="scorri-nascosto -mx-4 flex gap-2 overflow-x-auto px-4">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Area del task">
           {aree.map((a) => (
             <ChipArea key={a.id} area={a} attivo={a.id === mioArea} onClick={() => setMioArea(a.id)} />
           ))}

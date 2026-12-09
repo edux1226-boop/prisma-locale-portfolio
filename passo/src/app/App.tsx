@@ -44,7 +44,7 @@ function TabBar() {
                 href={t.href}
                 onClick={(e) => {
                   e.preventDefault();
-                  if (on) window.scrollTo({ top: 0, behavior: 'smooth' });
+                  if (loc === t.href) window.scrollTo({ top: 0, behavior: 'smooth' });
                   else naviga(t.href);
                 }}
                 aria-current={on ? 'page' : undefined}
@@ -107,17 +107,40 @@ function Pagina({ children }: { children: React.ReactNode }) {
   return <Suspense fallback={<div className="min-h-dvh" />}>{children}</Suspense>;
 }
 
+/** I link interni (<a href="/...">) navigano senza ricaricare la pagina. */
+function useLinkInterni(naviga: (to: string) => void) {
+  useEffect(() => {
+    const suClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.('a');
+      if (!a || a.target || a.hasAttribute('download')) return;
+      const url = new URL(a.href, location.href);
+      if (url.origin !== location.origin) return;
+      e.preventDefault();
+      naviga(url.pathname + url.search);
+    };
+    document.addEventListener('click', suClick);
+    return () => document.removeEventListener('click', suClick);
+  }, [naviga]);
+}
+
 export function App() {
   const { impostazioni } = useDati();
   const repo = useRepo();
-  const [loc] = useLocation();
+  const [loc, naviga] = useLocation();
+  useLinkInterni(naviga);
   useTema(impostazioni.tema);
-  useEffect(() => impostaVibrazione(impostazioni.vibrazione), [impostazioni.vibrazione]);
+  useEffect(() => {
+    impostaVibrazione(impostazioni.vibrazione);
+  }, [impostazioni.vibrazione]);
   useEffect(() => {
     if (impostazioni.persistenzaChiesta) return;
     void repo.chiediPersistenza().then(() => repo.salvaImpostazioni({ persistenzaChiesta: true }));
   }, [repo, impostazioni.persistenzaChiesta]);
-  useEffect(() => window.scrollTo(0, 0), [loc]);
+  useEffect(() => {
+    // Niente valore di ritorno: nei browser recenti scrollTo restituisce una Promise.
+    window.scrollTo(0, 0);
+  }, [loc]);
 
   if (!impostazioni.onboardingFatto) {
     return (

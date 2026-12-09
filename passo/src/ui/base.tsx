@@ -282,6 +282,7 @@ export function Stepper({
   passo = 1,
   etichetta,
   unita,
+  compatto,
 }: {
   valore: number;
   onCambia: (v: number) => void;
@@ -290,11 +291,14 @@ export function Stepper({
   passo?: number;
   etichetta: string;
   unita?: string;
+  /** Per le righe delle impostazioni: pulsanti e campo più stretti. */
+  compatto?: boolean;
 }) {
   const imposta = (v: number) => onCambia(Math.max(min, Math.min(max, v)));
+  const btn = `grid ${compatto ? 'size-11' : 'size-12'} shrink-0 place-items-center rounded-xl bg-superficie-2 active:scale-95 disabled:opacity-35`;
   return (
-    <div className="flex items-center gap-2" role="group" aria-label={etichetta}>
-      <button type="button" aria-label={`Diminuisci ${etichetta}`} onClick={() => imposta(valore - passo)} disabled={valore <= min} className="grid size-12 place-items-center rounded-xl bg-superficie-2 active:scale-95 disabled:opacity-35">
+    <div className={`flex items-center ${compatto ? 'gap-1.5' : 'gap-2'}`} role="group" aria-label={etichetta}>
+      <button type="button" aria-label={`Diminuisci ${etichetta}`} onClick={() => imposta(valore - passo)} disabled={valore <= min} className={btn}>
         <Icona nome="meno" />
       </button>
       <input
@@ -308,9 +312,9 @@ export function Stepper({
           const n = Number(e.target.value);
           if (Number.isFinite(n) && e.target.value !== '') imposta(Math.round(n));
         }}
-        className="campo w-20 text-center font-semibold"
+        className={`campo text-center font-semibold ${compatto ? 'w-14 px-1' : 'w-20'}`}
       />
-      <button type="button" aria-label={`Aumenta ${etichetta}`} onClick={() => imposta(valore + passo)} disabled={valore >= max} className="grid size-12 place-items-center rounded-xl bg-superficie-2 active:scale-95 disabled:opacity-35">
+      <button type="button" aria-label={`Aumenta ${etichetta}`} onClick={() => imposta(valore + passo)} disabled={valore >= max} className={btn}>
         <Icona nome="piu" />
       </button>
       {unita && <span className="ml-1 text-[15px] text-tenue">{unita}</span>}

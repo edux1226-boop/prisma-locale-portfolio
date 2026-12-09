@@ -144,6 +144,24 @@
 }
 
 @layer components {
+  /* Completamento del giorno: scala d'inchiostro. Il colore resta alle aree. */
+  .cella-giorno {
+    background: var(--superficie-2);
+    color: var(--tenue);
+  }
+  .cella-giorno[data-livello='vuoto'],
+  .cella-giorno[data-livello='pausa'] {
+    background: transparent;
+  }
+  .cella-giorno[data-livello='vuoto'] {
+    color: color-mix(in oklab, var(--tenue) 60%, transparent);
+  }
+  .cella-giorno[data-livello='1'] { background: color-mix(in oklab, var(--inchiostro) 12%, var(--superficie-2)); color: var(--inchiostro); }
+  .cella-giorno[data-livello='2'] { background: color-mix(in oklab, var(--inchiostro) 28%, var(--superficie-2)); color: var(--inchiostro); }
+  .cella-giorno[data-livello='3'] { background: color-mix(in oklab, var(--inchiostro) 48%, var(--superficie-2)); color: var(--inchiostro); }
+  .cella-giorno[data-livello='4'] { background: color-mix(in oklab, var(--inchiostro) 72%, var(--superficie-2)); color: var(--fondo); }
+  .cella-giorno[data-livello='5'] { background: var(--inchiostro); color: var(--fondo); }
+
   .ospite-toast {
     bottom: calc(var(--altezza-tab) + var(--sicura-basso) + 92px);
   }
@@ -192,4 +210,10 @@
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Il pulsante "cancella" nativo dei campi di ricerca: ne usiamo uno nostro. */
+input[type='search']::-webkit-search-cancel-button,
+input[type='search']::-webkit-search-decoration {
+  appearance: none;
 }
