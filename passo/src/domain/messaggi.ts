@@ -37,16 +37,17 @@ export function messaggioMaiDueVolte(m: Mancato[], oggi: GiornoKey): Messaggio |
   const titolo =
     primo.tipo === 'settimana'
       ? `La settimana scorsa non hai chiuso «${primo.task.titolo}»`
-      : `${maiuscolaIniziale(quandoRelativo(primo.giorno, oggi))} hai saltato «${primo.task.titolo}»`;
+      : // "Saltare" in Passo è la scelta neutra (Salta oggi): qui si parla di una cosa rimasta fuori, senza accuse.
+        `${maiuscolaIniziale(quandoRelativo(primo.giorno, oggi))} niente «${primo.task.titolo}»`;
   const testo =
     primo.tipo === 'settimana'
       ? 'Questa settimana si riparte: basta la prima volta per rimettere in moto tutto.'
-      : 'Capita. La regola è una sola: mai saltare due volte. Oggi è il giorno giusto.';
+      : 'Capita: oggi basta farlo una volta.';
   return {
     id: `mai-due-volte:${oggi}`,
     tipo: 'mai-due-volte',
     titolo,
-    testo: altri > 0 ? `${testo} Gli altri ${altri === 1 ? 'è segnato' : `${altri} sono segnati`} con un punto.` : testo,
+    testo: altri > 0 ? `${testo} ${altri === 1 ? 'L\'altro è segnato' : `Gli altri ${altri} sono segnati`} con un punto.` : testo,
     taskIds: m.map((x) => x.task.id),
     chiudibile: true,
   };

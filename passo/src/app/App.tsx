@@ -12,6 +12,7 @@ import { Icona, type NomeIcona } from '../ui/Icona';
 import { ToastHost } from '../ui/toast';
 import { useTema } from './tema';
 import { SentinellaTraguardi } from '../features/altro/SentinellaTraguardi';
+import { SentinellaTimer } from '../features/curiosita/SentinellaTimer';
 
 const Storico = lazy(() => import('../features/storico/Storico'));
 const Statistiche = lazy(() => import('../features/statistiche/Statistiche'));
@@ -187,6 +188,7 @@ export function App() {
       <AvvisoErroreDati />
       <AvvisoAggiornamento />
       <SentinellaTraguardi />
+      <SentinellaTimer />
     </div>
   );
 }

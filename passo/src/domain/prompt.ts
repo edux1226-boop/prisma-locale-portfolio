@@ -36,8 +36,8 @@ export const TEMPI: { valore: TempoPrompt; etichetta: string }[] = [
 
 export const FORMATI: { valore: FormatoPrompt; etichetta: string }[] = [
   { valore: 'spiegazione', etichetta: 'Spiegamelo' },
-  { valore: 'domande', etichetta: 'Fammi domande' },
-  { valore: 'progetto', etichetta: 'Una cosa pratica' },
+  { valore: 'domande', etichetta: 'Interrogami' },
+  { valore: 'progetto', etichetta: 'Pratica' },
 ];
 
 const STATI: Record<StatoArgomento, string> = {

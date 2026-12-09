@@ -7,6 +7,7 @@ import { giornoADate } from '../../domain/giorno';
 import { NOMI_GRUPPI, statoTraguardi, type GruppoTraguardo, type SimboloTraguardo, type StatoTraguardo } from '../../domain/traguardi';
 import type { Area } from '../../domain/tipi';
 import { Intestazione } from '../../ui/base';
+import { pieno, velo } from '../../ui/colori';
 import { Icona, type NomeIcona } from '../../ui/Icona';
 
 const ORDINE: GruppoTraguardo[] = ['inizio', 'serie', 'quantita', 'abitudini', 'aree'];
@@ -30,7 +31,7 @@ export function Medaglia({ t, presa, area, grande }: { t: StatoTraguardo; presa:
       <span
         aria-hidden="true"
         className={`grid ${dim} shrink-0 place-items-center rounded-full text-[24px] ${presa ? '' : 'border-2 border-dashed border-filo opacity-60 grayscale'}`}
-        style={presa && area ? { background: `color-mix(in oklab, ${area.colore} 22%, transparent)`, boxShadow: `inset 0 0 0 2px ${area.colore}` } : undefined}
+        style={presa && area ? { background: velo(area.colore), boxShadow: `inset 0 0 0 2px ${pieno(area.colore)}` } : undefined}
       >
         {area?.emoji}
       </span>

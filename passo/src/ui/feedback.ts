@@ -28,6 +28,9 @@ function interruttoreIos(): HTMLLabelElement | null {
 
 export function vibra(tipo: 'tocco' | 'successo' | 'avviso' = 'tocco') {
   if (!abilitato) return;
+  // Prima di un tocco il browser rifiuta la vibrazione (e lo scrive in console): meglio non provarci.
+  const att = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+  if (att && !att.hasBeenActive) return;
   try {
     if ('vibrate' in navigator && typeof navigator.vibrate === 'function') {
       navigator.vibrate(tipo === 'successo' ? [12, 60, 18] : tipo === 'avviso' ? [20, 40, 20] : 10);

@@ -18,3 +18,12 @@ export function alPerc(n: number): string {
 export function conArticolo(giorno: string): string {
   return `${giorno === 'domenica' ? 'la' : 'il'} ${giorno}`;
 }
+
+/** Tempo esatto e corto: "45 min", "1 h", "2 h 10 min". */
+export function oreMinuti(min: number): string {
+  const m = Math.max(0, Math.round(min));
+  if (m < 60) return `${m} min`;
+  const h = Math.floor(m / 60);
+  const r = m % 60;
+  return r === 0 ? `${h} h` : `${h} h ${r} min`;
+}

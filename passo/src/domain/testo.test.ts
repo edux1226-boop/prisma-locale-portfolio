@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alPerc, conArticolo, ilPerc } from './testo';
+import { alPerc, conArticolo, ilPerc, oreMinuti } from './testo';
 
 describe('italiano dei testi generati', () => {
   it('elide davanti a 8, 80–89 e 11', () => {
@@ -14,5 +14,14 @@ describe('italiano dei testi generati', () => {
   it('la domenica, il lunedì', () => {
     expect(conArticolo('domenica')).toBe('la domenica');
     expect(conArticolo('mercoledì')).toBe('il mercoledì');
+  });
+});
+
+describe('oreMinuti', () => {
+  it('scrive ore e minuti senza arrotondare', () => {
+    expect(oreMinuti(0)).toBe('0 min');
+    expect(oreMinuti(45)).toBe('45 min');
+    expect(oreMinuti(60)).toBe('1 h');
+    expect(oreMinuti(130)).toBe('2 h 10 min');
   });
 });
