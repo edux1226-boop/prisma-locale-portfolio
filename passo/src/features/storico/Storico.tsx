@@ -23,13 +23,12 @@ import { RicercaDiario } from './RicercaDiario';
 
 const NOMI = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'];
 
-/** Livello di colore (0–5) dalla percentuale del giorno. */
+/** Livello di colore (0–4) dalla percentuale del giorno: 4 = tutto fatto. */
 export function livello(p: number | null): number {
   if (p === null) return 0;
-  if (p >= 99.5) return 5;
-  if (p >= 75) return 4;
-  if (p >= 50) return 3;
-  if (p >= 25) return 2;
+  if (p >= 99.5) return 4;
+  if (p >= 66) return 3;
+  if (p >= 33) return 2;
   return 1;
 }
 
@@ -79,7 +78,7 @@ export function Calendario({ mese, onGiorno }: { mese: string; onGiorno: (g: str
               {numero}
               <span className="absolute bottom-1 left-1/2 flex -translate-x-1/2 gap-0.5" aria-hidden="true">
                 {gc?.minimo && <span className="size-1 rounded-full bg-current opacity-80" />}
-                {conNota.has(g) && <span className="h-1 w-2 rounded-full bg-current opacity-60" />}
+                {conNota.has(g) && <span className="h-1 w-2.5 rounded-full bg-current" />}
               </span>
             </button>
           );
@@ -93,7 +92,7 @@ function Legenda() {
   return (
     <div className="flex items-center gap-2 text-[12.5px] text-tenue" aria-hidden="true">
       <span>0%</span>
-      {[1, 2, 3, 4, 5].map((l) => (
+      {[1, 2, 3, 4].map((l) => (
         <span key={l} className="cella-giorno size-4 rounded-[5px]" data-livello={l} />
       ))}
       <span>100%</span>
@@ -101,7 +100,7 @@ function Legenda() {
         <span className="size-1.5 rounded-full bg-tenue" /> minimo
       </span>
       <span className="flex items-center gap-1">
-        <span className="h-1.5 w-3 rounded-full bg-tenue" /> nota
+        <span className="h-1 w-2.5 rounded-full bg-tenue" /> nota
       </span>
     </div>
   );

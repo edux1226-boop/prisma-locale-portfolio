@@ -156,11 +156,12 @@
   .cella-giorno[data-livello='vuoto'] {
     color: color-mix(in oklab, var(--tenue) 60%, transparent);
   }
-  .cella-giorno[data-livello='1'] { background: color-mix(in oklab, var(--inchiostro) 12%, var(--superficie-2)); color: var(--inchiostro); }
-  .cella-giorno[data-livello='2'] { background: color-mix(in oklab, var(--inchiostro) 28%, var(--superficie-2)); color: var(--inchiostro); }
-  .cella-giorno[data-livello='3'] { background: color-mix(in oklab, var(--inchiostro) 48%, var(--superficie-2)); color: var(--inchiostro); }
-  .cella-giorno[data-livello='4'] { background: color-mix(in oklab, var(--inchiostro) 72%, var(--superficie-2)); color: var(--fondo); }
-  .cella-giorno[data-livello='5'] { background: var(--inchiostro); color: var(--fondo); }
+  /* Quattro gradi d'inchiostro: al sole se ne distinguono quattro, non cinque.
+     Dal terzo in su il numero passa al colore del fondo. */
+  .cella-giorno[data-livello='1'] { background: color-mix(in oklab, var(--inchiostro) 14%, var(--superficie-2)); color: var(--inchiostro); }
+  .cella-giorno[data-livello='2'] { background: color-mix(in oklab, var(--inchiostro) 36%, var(--superficie-2)); color: var(--inchiostro); }
+  .cella-giorno[data-livello='3'] { background: color-mix(in oklab, var(--inchiostro) 66%, var(--superficie-2)); color: var(--fondo); }
+  .cella-giorno[data-livello='4'] { background: var(--inchiostro); color: var(--fondo); }
 
   .ospite-toast {
     bottom: calc(var(--altezza-tab) + var(--sicura-basso) + 92px);

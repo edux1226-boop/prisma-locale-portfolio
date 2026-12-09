@@ -5,7 +5,7 @@ import { generaDemo } from '../../domain/demo';
 import { csvLog, icsPromemoria } from '../../domain/esporta';
 import { formatoOra } from '../../domain/giorno';
 import type { Impostazioni as Imp, Promemoria, Tema } from '../../domain/tipi';
-import { Gruppo, Interruttore, Intestazione, Pulsante, Riga, Segmentato, Stepper } from '../../ui/base';
+import { CampoOra, Gruppo, Interruttore, Intestazione, Pulsante, Riga, Segmentato, Stepper } from '../../ui/base';
 import { Foglio } from '../../ui/Foglio';
 import { Icona } from '../../ui/Icona';
 import { impostaVibrazione } from '../../ui/feedback';
@@ -180,7 +180,13 @@ export default function Impostazioni() {
           titolo="Promemoria"
           piede={
             <>
-              Passo vive solo sul tuo telefono, senza server: su iPhone un'app web non può mandarti notifiche quando è chiusa. Per questo i promemoria funzionano in due modi: dentro l'app, un invito all'ora giusta quando la apri; fuori, un evento ricorrente nel tuo calendario che suona da solo. Scarica il file, aprilo e tocca «Aggiungi tutti».
+              Dentro l'app trovi un invito all'ora giusta. Perché suoni anche ad app chiusa, aggiungili al calendario.{' '}
+              <details className="mt-1 inline">
+                <summary className="inline cursor-pointer font-semibold text-inchiostro underline underline-offset-2">Perché?</summary>
+                <span className="mt-1 block">
+                  Passo vive solo sul tuo telefono, senza server: su iPhone un'app web non può mandare notifiche quando è chiusa. Un evento ricorrente nel calendario invece suona da solo. Scarica il file, aprilo e tocca «Aggiungi tutti».
+                </span>
+              </details>
             </>
           }
         >
@@ -194,16 +200,11 @@ export default function Impostazioni() {
               <div className="flex-1">
                 <Interruttore etichetta={nome} descrizione={descr} attivo={imp.promemoria[k].attivo} onCambia={(attivo) => cambiaPromemoria(k, { attivo })} />
               </div>
-              <input
-                type="time"
-                aria-label={`Ora del promemoria di ${nome.toLowerCase()}`}
-                className="campo w-[7.5rem] shrink-0 py-2 text-center disabled:opacity-40"
+              <CampoOra
+                etichetta={`Ora del promemoria di ${nome.toLowerCase()}`}
                 disabled={!imp.promemoria[k].attivo}
-                value={formatoOra(imp.promemoria[k].ora).padStart(5, '0')}
-                onChange={(e) => {
-                  const [h, m] = e.target.value.split(':').map(Number);
-                  if (Number.isFinite(h) && Number.isFinite(m)) cambiaPromemoria(k, { ora: h! * 60 + m! });
-                }}
+                valore={imp.promemoria[k].ora}
+                onCambia={(ora) => cambiaPromemoria(k, { ora })}
               />
             </div>
           ))}

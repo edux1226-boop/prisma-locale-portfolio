@@ -28,14 +28,16 @@ export function quandoRelativo(g: GiornoKey, oggi: GiornoKey): string {
   return `${d} giorni fa`;
 }
 
+const maiuscolaIniziale = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
 export function messaggioMaiDueVolte(m: Mancato[], oggi: GiornoKey): Messaggio | null {
   const primo = m[0];
   if (!primo) return null;
   const altri = m.length - 1;
   const titolo =
     primo.tipo === 'settimana'
-      ? `La settimana scorsa «${primo.task.titolo}» è rimasto indietro`
-      : `«${primo.task.titolo}» è saltato ${quandoRelativo(primo.giorno, oggi)}`;
+      ? `La settimana scorsa non hai chiuso «${primo.task.titolo}»`
+      : `${maiuscolaIniziale(quandoRelativo(primo.giorno, oggi))} hai saltato «${primo.task.titolo}»`;
   const testo =
     primo.tipo === 'settimana'
       ? 'Questa settimana si riparte: basta la prima volta per rimettere in moto tutto.'

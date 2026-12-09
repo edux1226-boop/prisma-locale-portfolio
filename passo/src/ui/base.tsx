@@ -1,3 +1,5 @@
+import { format } from 'date-fns';
+import { it } from 'date-fns/locale/it';
 import { m } from 'motion/react';
 import { useId, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Icona, type NomeIcona } from './Icona';
@@ -124,12 +126,12 @@ export function Interruttore({
       <span
         aria-hidden="true"
         className={`relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-200 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-inchiostro ${
-          attivo ? 'bg-positivo' : 'bg-filo'
+          attivo ? 'bg-inchiostro' : 'bg-filo'
         }`}
       >
         <span
-          className={`absolute top-[2px] left-[2px] size-[27px] rounded-full bg-white shadow-[0_2px_6px_rgb(0_0_0/0.25)] transition-transform duration-200 ease-[var(--ease-uscita)] ${
-            attivo ? 'translate-x-5' : ''
+          className={`absolute top-[2px] left-[2px] size-[27px] rounded-full shadow-[0_2px_6px_rgb(0_0_0/0.25)] transition-transform duration-200 ease-[var(--ease-uscita)] ${
+            attivo ? 'translate-x-5 bg-fondo' : 'bg-white dark:bg-tenue'
           }`}
         />
       </span>
@@ -154,7 +156,7 @@ export function Gruppo({ titolo, children, piede }: { titolo?: ReactNode; childr
     <section className="mb-6">
       {titolo && <h2 className="mb-2 px-1 text-[15px] font-semibold text-tenue">{titolo}</h2>}
       <div className="divide-y divide-filo overflow-hidden rounded-[var(--radius-gruppo)] bg-superficie">{children}</div>
-      {piede && <p className="mt-2 px-1 text-[13.5px] leading-snug text-tenue">{piede}</p>}
+      {piede && <div className="mt-2 px-1 text-[13.5px] leading-snug text-tenue">{piede}</div>}
     </section>
   );
 }
@@ -336,5 +338,72 @@ export function Chip({ attivo, onClick, children, stile, etichetta }: { attivo: 
     >
       {children}
     </button>
+  );
+}
+
+/**
+ * Campo data che mostra sempre la data in italiano ("mercoledì 9 dicembre"): sopra c'è
+ * il selettore nativo, trasparente, così il tocco apre il calendario del telefono.
+ */
+export function CampoData({
+  valore,
+  onCambia,
+  min,
+  max,
+  disabled,
+  etichetta,
+  id,
+  vuoto = 'Scegli una data',
+  annullabile,
+}: {
+  valore: string;
+  onCambia: (v: string) => void;
+  min?: string;
+  max?: string;
+  disabled?: boolean;
+  etichetta?: string;
+  id?: string;
+  vuoto?: string;
+  annullabile?: boolean;
+}) {
+  const testo = valore ? format(new Date(`${valore}T12:00:00`), 'EEE d MMM yyyy', { locale: it }) : vuoto;
+  return (
+    <div className={`campo relative flex items-center gap-2 ${disabled ? 'opacity-50' : ''}`}>
+      <Icona nome="calendarioPiu" dimensione={18} className="shrink-0 text-tenue" />
+      <span className={`min-w-0 flex-1 truncate ${valore ? '' : 'text-tenue'}`}>{testo}</span>
+      <input
+        id={id}
+        type="date"
+        aria-label={etichetta}
+        className="absolute inset-0 size-full cursor-pointer opacity-0"
+        value={valore}
+        min={min}
+        max={max}
+        disabled={disabled}
+        onChange={(e) => (e.target.value || annullabile) && onCambia(e.target.value)}
+      />
+      {annullabile && valore && !disabled && (
+        <button type="button" onClick={() => onCambia('')} aria-label="Togli la data" className="relative z-10 -mr-2 grid size-9 place-items-center rounded-full text-tenue active:bg-premuto">
+          <Icona nome="chiudi" dimensione={16} />
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Orario in 24 ore, a passi di 15 minuti: un menu, uguale su ogni telefono. */
+export function CampoOra({ valore, onCambia, etichetta, disabled }: { valore: number; onCambia: (min: number) => void; etichetta: string; disabled?: boolean }) {
+  const opzioni = Array.from({ length: 96 }, (_, i) => i * 15);
+  if (!opzioni.includes(valore)) opzioni.push(valore);
+  opzioni.sort((a, b) => a - b);
+  const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  return (
+    <select aria-label={etichetta} className="campo w-auto py-2 text-center disabled:opacity-40" value={valore} disabled={disabled} onChange={(e) => onCambia(Number(e.target.value))}>
+      {opzioni.map((m) => (
+        <option key={m} value={m}>
+          {hhmm(m)}
+        </option>
+      ))}
+    </select>
   );
 }

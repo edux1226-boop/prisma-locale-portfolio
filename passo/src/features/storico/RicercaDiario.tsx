@@ -4,17 +4,28 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import { useLocation } from 'wouter';
 import { useDati } from '../../data/RepoProvider';
 import { giornoADate } from '../../domain/giorno';
-import { cercaDiario } from '../../domain/diario';
+import { cercaDiario, normalizza } from '../../domain/diario';
+import { stileArea } from '../../ui/colori';
 import { Icona } from '../../ui/Icona';
 import { UMORE } from '../oggi/Riflessione';
 
 export function RicercaDiario() {
-  const { diario } = useDati();
+  const { diario, task, log, aree } = useDati();
   const [, naviga] = useLocation();
   const [query, setQuery] = useState('');
   const differita = useDeferredValue(query);
   const risultati = useMemo(() => (differita.trim().length >= 2 ? cercaDiario(diario, differita) : null), [diario, differita]);
   const conNote = diario.filter((d) => d.nota.trim()).length;
+  // Anche i task col nome cercato: "palestra" deve trovare i giorni in palestra, non solo le note.
+  const taskTrovati = useMemo(() => {
+    if (differita.trim().length < 2) return [];
+    const parole = normalizza(differita).split(/\s+/).filter(Boolean);
+    return task
+      .filter((t) => parole.every((p) => normalizza(t.titolo).includes(p)))
+      .map((t) => ({ t, giorni: new Set(log.filter((l) => l.taskId === t.id && !l.annullatoIl && l.quantita > 0).map((l) => l.giorno)).size }))
+      .filter((x) => x.giorni > 0)
+      .slice(0, 5);
+  }, [task, log, differita]);
 
   return (
     <div>
@@ -41,16 +52,40 @@ export function RicercaDiario() {
           </button>
         )}
       </label>
+      {taskTrovati.length > 0 && (
+        <ul className="mt-3 divide-y divide-filo/70 overflow-hidden rounded-[var(--radius-gruppo)] bg-superficie">
+          {taskTrovati.map(({ t, giorni }) => {
+            const a = aree.find((x) => x.id === t.areaId);
+            return (
+              <li key={t.id} style={stileArea(a)}>
+                <button type="button" onClick={() => naviga(`/statistiche?task=${t.id}`)} className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left active:bg-premuto">
+                  <span className="grid size-8 place-items-center rounded-[10px] bg-[var(--a-v)] text-[17px]" aria-hidden="true">
+                    {a?.emoji}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15.5px] font-semibold">{t.titolo}</span>
+                    <span className="text-[13.5px] text-tenue">
+                      Fatto in {giorni} {giorni === 1 ? 'giorno' : 'giorni'}
+                      {t.demo ? ' · demo' : ''}
+                    </span>
+                  </span>
+                  <Icona nome="statistiche" dimensione={19} className="text-tenue" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
       {risultati && (
         <section className="mt-3 overflow-hidden rounded-[var(--radius-gruppo)] bg-superficie" aria-live="polite">
           {risultati.length === 0 ? (
             <p className="px-4 py-5 text-center text-[15px] text-tenue">
-              {conNote === 0 ? 'Il diario è ancora vuoto: le note della sera finiscono qui.' : `Nessuna nota con «${differita.trim()}».`}
+              {conNote === 0 ? 'Il diario è ancora vuoto: le note della sera finiscono qui.' : `Nessuna nota contiene «${differita.trim()}».`}
             </p>
           ) : (
             <>
               <p className="px-4 pt-3 text-[13.5px] font-semibold text-tenue">
-                {risultati.length === 1 ? '1 giorno' : `${risultati.length} giorni`}
+                {risultati.length === 1 ? '1 nota' : `${risultati.length} note`}
               </p>
               <ul className="divide-y divide-filo/70">
                 {risultati.slice(0, 50).map(({ voce, pezzi }) => (

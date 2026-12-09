@@ -37,13 +37,14 @@ function usePressione(onLunga: () => void) {
   };
 }
 
-function sottotitolo(v: Voce): string | null {
+function sottotitolo(v: Voce, passato: boolean): string | null {
   if (v.saltato) return v.motivoSalto ? `Saltato: ${v.motivoSalto}` : 'Saltato';
   if (v.settimana) {
     const s = v.settimana;
-    if (s.raggiunta) return `${s.fatte}/${s.quota} questa settimana · obiettivo raggiunto`;
-    if (s.impossibile && v.quantita === 0) return `${s.fatte}/${s.quota} questa settimana · è andata così, la prossima si riparte`;
-    return `${s.fatte}/${s.quota} questa settimana`;
+    const quale = passato ? 'quella settimana' : 'questa settimana';
+    if (s.raggiunta) return `${s.fatte}/${s.quota} · settimana completa`;
+    if (s.impossibile && v.quantita === 0) return passato ? `${s.fatte}/${s.quota} ${quale}` : `${s.fatte}/${s.quota} · la prossima si riparte`;
+    return `${s.fatte}/${s.quota} ${quale}`;
   }
   if (v.modo === 'extra') return 'In più rispetto al piano';
   if (v.aggiunta && v.rev.ricorrenza.tipo !== 'una-volta') return 'Aggiunto per oggi';
@@ -56,6 +57,7 @@ export function CardTask({
   area,
   daRecuperare,
   sola,
+  passato = false,
   onIncrementa,
   onDecrementa,
   onToggle,
@@ -64,17 +66,20 @@ export function CardTask({
   voce: Voce;
   area?: Area;
   daRecuperare?: boolean;
-  /** Vista di sola lettura (Domani). */
+  /** Vista di sola lettura (Domani, giorni lontani nello storico). */
   sola?: boolean;
+  /** Giorno passato: i testi parlano di "quella settimana". */
+  passato?: boolean;
   onIncrementa: () => void;
   onDecrementa: () => void;
   onToggle: () => void;
-  onAzioni: () => void;
+  /** Senza: niente menu "⋯" e niente pressione lunga. */
+  onAzioni?: () => void;
 }) {
   const { task, quantita, obiettivo, completato, saltato } = voce;
-  const press = usePressione(onAzioni);
+  const press = usePressione(() => onAzioni?.());
   const [pop, setPop] = useState(0);
-  const sotto = sottotitolo(voce);
+  const sotto = sottotitolo(voce, passato);
   const minimo = obiettivo === 1 && voce.rev.obiettivo > 1;
 
   const azioneCheck = () => {
@@ -87,7 +92,7 @@ export function CardTask({
     <div
       style={stileArea(area)}
       className={`group relative flex items-center gap-3 py-2.5 pr-1.5 pl-3 transition-opacity ${saltato ? 'opacity-55' : ''}`}
-      {...(sola ? {} : press.handlers)}
+      {...(sola || !onAzioni ? {} : press.handlers)}
     >
       {task.tipo === 'check' ? (
         <button
@@ -165,15 +170,19 @@ export function CardTask({
           )}
         </div>
       )}
-      <button
-        type="button"
-        onClick={onAzioni}
-        aria-label={`Altre azioni per ${task.titolo}`}
-        aria-haspopup="dialog"
-        className="grid size-11 shrink-0 place-items-center rounded-full text-tenue active:bg-premuto"
-      >
-        <Icona nome="puntini" dimensione={20} />
-      </button>
+      {onAzioni ? (
+        <button
+          type="button"
+          onClick={onAzioni}
+          aria-label={`Altre azioni per ${task.titolo}`}
+          aria-haspopup="dialog"
+          className="grid size-11 shrink-0 place-items-center rounded-full text-tenue active:bg-premuto"
+        >
+          <Icona nome="puntini" dimensione={20} />
+        </button>
+      ) : (
+        <span className="w-2 shrink-0" aria-hidden="true" />
+      )}
     </div>
   );
 }

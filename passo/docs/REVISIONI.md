@@ -70,3 +70,25 @@ Il revisore ha guardato Oggi, il foglio azioni, l'elenco task e l'editor. Cinque
 
 Più due ritocchi all'onboarding: i task scritti a mano hanno lo stesso aspetto delle proposte,
 e le aree vanno a capo invece di scorrere tagliate. Il toast con "Annulla" dura 4 secondi.
+
+## M2 · Storico, dettaglio del giorno, impostazioni
+
+Il revisore ha confermato le correzioni di M1 e trovato sei punti. Tutti accolti:
+
+1. **Un tocco distratto nel passato cambiava le statistiche** ("se scopro un numero sbagliato
+   smetto di fidarmi"). → Oltre i 2 giorni il dettaglio è in sola lettura: niente +/−, niente
+   menu, niente "Registra". Si sblocca con "Modifica questo giorno". Ogni registrazione nel
+   passato ha comunque il toast con Annulla.
+2. **Orari e date all'americana** negli screenshot. → Orari dei promemoria con un menu in 24 ore
+   a passi di 15 minuti; le date dell'editor mostrano sempre "mer 9 dic 2026" in italiano, con
+   il selettore nativo del telefono sotto.
+3. **Testi**: "2/2 in quella settimana" nei giorni passati; "settimana completa" al posto del
+   testo troncato; il messaggio "mai due volte" non concorda più il genere col titolo del task
+   ("Ieri hai saltato «…»", "La settimana scorsa non hai chiuso «…»"); il segnaposto della nota
+   nei giorni passati non parla di domani.
+4. **Contrasto del calendario**: quattro gradi invece di cinque, numero chiaro dal terzo grado,
+   trattino della nota pieno.
+5. **Impostazioni**: interruttori in inchiostro (il verde era l'unico colore non di un'area);
+   il paragrafo sui promemoria è due righe più "Perché?".
+6. **Ricerca**: dice "8 note" e, sopra, mostra i task col nome cercato ("Palestra · fatto in 34
+   giorni") che portano alle statistiche di quel task.

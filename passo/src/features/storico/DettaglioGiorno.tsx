@@ -29,6 +29,7 @@ export function DettaglioGiorno({ giorno }: { giorno: string }) {
   const [azioni, setAzioni] = useState<string | null>(null);
   const [editor, setEditor] = useState<string | null>(null);
   const [aggiungi, setAggiungi] = useState(false);
+  const [sbloccato, setSbloccato] = useState<string | null>(null);
 
   const mappaAree = useMemo(() => new Map(aree.map((a) => [a.id, a])), [aree]);
   const futuro = giorno > oggi;
@@ -74,16 +75,21 @@ export function DettaglioGiorno({ giorno }: { giorno: string }) {
   const inLista = new Set([...fatti, ...nonFatti, ...parziali, ...saltati].map((v) => v.task.id));
   const aggiungibili = dati.task.filter((t) => !inLista.has(t.id) && (!t.archiviato || (t.archiviatoIl ?? '') > giorno));
 
+  // Oltre i 2 giorni il passato si guarda e basta, finché non lo sblocchi: un tocco distratto
+  // mentre scorri non deve cambiare le statistiche.
+  const bloccato = distanza > GIORNI_RECUPERO_SERIE && sbloccato !== giorno;
   const incrementa = (v: Voce) => void registra(repo, impostazioni, v.task, giorno, v.task.passo);
   const riga = (v: Voce) => (
     <CardTask
       key={v.task.id}
       voce={v}
       area={mappaAree.get(v.areaId)}
+      sola={bloccato}
+      passato={distanza > 0}
       onIncrementa={() => incrementa(v)}
       onDecrementa={() => void togliUltimo(repo, v.task, giorno)}
       onToggle={() => void (v.completato ? annullaCheck(repo, v.task, giorno) : registra(repo, impostazioni, v.task, giorno, 1))}
-      onAzioni={() => setAzioni(v.task.id)}
+      onAzioni={bloccato ? undefined : () => setAzioni(v.task.id)}
     />
   );
 
@@ -143,21 +149,38 @@ export function DettaglioGiorno({ giorno }: { giorno: string }) {
           </div>
         </section>
 
-        {distanza > 0 && (
+        {distanza > 0 && distanza <= GIORNI_RECUPERO_SERIE && (
           <p className="flex gap-2.5 px-1 text-[14px] leading-snug text-tenue">
             <Icona nome="info" dimensione={18} className="mt-px shrink-0" />
-            {distanza <= GIORNI_RECUPERO_SERIE
-              ? 'Sei ancora in tempo: quello che registri adesso conta anche per la serie.'
-              : `Quello che registri adesso entra nei totali e nelle statistiche, ma non ripara la serie: per quella valgono ${GIORNI_RECUPERO_SERIE} giorni.`}
+            Sei ancora in tempo: quello che registri adesso conta anche per la serie.
           </p>
         )}
+        {distanza > GIORNI_RECUPERO_SERIE &&
+          (bloccato ? (
+            <button
+              type="button"
+              onClick={() => setSbloccato(giorno)}
+              className="flex min-h-13 w-full items-center gap-3 rounded-[var(--radius-gruppo)] bg-superficie px-4 text-left active:bg-premuto"
+            >
+              <Icona nome="lucchetto" dimensione={20} className="text-tenue" />
+              <span className="flex-1">
+                <span className="block text-[15.5px] font-semibold">Modifica questo giorno</span>
+                <span className="text-[13.5px] text-tenue">Per correggere qualcosa che hai dimenticato</span>
+              </span>
+            </button>
+          ) : (
+            <p className="flex gap-2.5 px-1 text-[14px] leading-snug text-tenue">
+              <Icona nome="info" dimensione={18} className="mt-px shrink-0" />
+              {`Quello che registri adesso entra nei totali e nelle statistiche, ma non ripara la serie: per quella valgono ${GIORNI_RECUPERO_SERIE} giorni.`}
+            </p>
+          ))}
 
         {fatti.length > 0 && <Gruppo titolo="Fatti" conteggio={fatti.length} voci={fatti} riga={riga} />}
         {nonFatti.length > 0 && <Gruppo titolo={distanza === 0 ? 'Da fare' : 'Non fatti'} conteggio={nonFatti.length} voci={nonFatti} riga={riga} />}
         {parziali.length > 0 && <Gruppo titolo="Iniziati" conteggio={parziali.length} voci={parziali} riga={riga} />}
         {saltati.length > 0 && <Gruppo titolo="Saltati" conteggio={saltati.length} voci={saltati} riga={riga} />}
 
-        {aggiungibili.length > 0 && (
+        {aggiungibili.length > 0 && !bloccato && (
           <button
             type="button"
             onClick={() => setAggiungi(true)}
@@ -168,7 +191,9 @@ export function DettaglioGiorno({ giorno }: { giorno: string }) {
           </button>
         )}
 
-        <Riflessione key={giorno} giorno={giorno} diario={diarioGiorno} titolo={distanza === 0 ? "Com'è andata oggi?" : "Com'era andata?"} />
+        <Riflessione key={giorno} giorno={giorno} diario={diarioGiorno} titolo={distanza === 0 ? "Com'è andata oggi?" : "Com'era andata?"}
+          segnaposto={distanza === 0 ? undefined : "Una riga su com'era andata"}
+        />
 
         {puoPausa && (
           <Pulsante variante="fantasma" pieno icona="pausa" onClick={() => void segnaPausa()}>

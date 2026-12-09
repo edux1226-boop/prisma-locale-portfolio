@@ -4,7 +4,7 @@ import { aggiungiGiorni, giornoSettimana, maxGiorno, type GiornoKey, type Giorno
 import { adessoIso, nuovoId } from '../../domain/id';
 import { conNuovaRevisione, revisioneCorrente, stessaRevisione } from '../../domain/ricorrenza';
 import type { Area, Priorita, Revisione, Ricorrenza, Task, TipoTask } from '../../domain/tipi';
-import { Chip, Etichetta, Interruttore, Pulsante, Segmentato, Stepper } from '../../ui/base';
+import { CampoData, Chip, Etichetta, Interruttore, Pulsante, Segmentato, Stepper } from '../../ui/base';
 import { stileArea } from '../../ui/colori';
 import { Foglio } from '../../ui/Foglio';
 import { mostraToast } from '../../ui/toast';
@@ -276,7 +276,9 @@ function Modulo({ task, bozza, onFatto }: { task?: Task; bozza?: BozzaTask; onFa
               <Chip attivo={data === aggiungiGiorni(oggi, 1)} onClick={() => setData(aggiungiGiorni(oggi, 1))}>
                 Domani
               </Chip>
-              <input type="date" aria-label="Data" className="campo w-auto flex-1" value={data} min={iniziato ? oggi : undefined} onChange={(e) => e.target.value && setData(e.target.value)} />
+              <div className="min-w-48 flex-1">
+                <CampoData etichetta="Data" valore={data} min={iniziato ? oggi : undefined} onCambia={setData} />
+              </div>
             </div>
           )}
           {tipoRic === 'giorni' && (
@@ -311,11 +313,11 @@ function Modulo({ task, bozza, onFatto }: { task?: Task; bozza?: BozzaTask; onFa
           <div className="mt-4 grid grid-cols-2 gap-3">
             <div>
               <Etichetta htmlFor="dal">Dal</Etichetta>
-              <input id="dal" type="date" className="campo" value={dal} disabled={iniziato} onChange={(e) => e.target.value && setDal(e.target.value)} />
+              <CampoData id="dal" valore={dal} disabled={iniziato} onCambia={setDal} />
             </div>
             <div>
               <Etichetta htmlFor="al" aiuto="facoltativo">Fino al</Etichetta>
-              <input id="al" type="date" className="campo" value={dataFine} min={dal} onChange={(e) => setDataFine(e.target.value)} />
+              <CampoData id="al" valore={dataFine} min={dal} onCambia={setDataFine} vuoto="Senza fine" annullabile />
             </div>
           </div>
         )}

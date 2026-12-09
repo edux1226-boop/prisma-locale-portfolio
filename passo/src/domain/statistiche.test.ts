@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  heatmapAnno, mediaMobile, pearson, periodoPrecedente, periodoPrecedenteComparabile, statistichePeriodo, trend, variazione,
+  heatmapAnno, mediaMobile, pearson, periodoPrecedente, periodoPrecedenteComparabile, statistichePerTask, statistichePeriodo, trend, variazione,
 } from './statistiche';
 import { intervalloGiorni } from './giorno';
 import { indice, log, task } from './test/fabbrica';
@@ -117,5 +117,23 @@ describe('trend e heatmap', () => {
     expect(h.find((c) => c.giorno === '2026-11-03')!.livello).toBe(4);
     expect(h.find((c) => c.giorno === '2026-11-04')!.livello).toBe(0);
     expect(h.find((c) => c.giorno === '2026-11-06')!.futuro).toBe(true);
+  });
+});
+
+describe('statistiche per task', () => {
+  it('conta giorni fatti, saltati e % media per task, dal più costante', () => {
+    const lettura = task({ titolo: 'Lettura', dal: '2026-11-02' });
+    const pomodori = task({ titolo: 'Pomodori', obiettivo: 4, unita: 'pomodori', dal: '2026-11-02' });
+    const ix = indice({
+      task: [lettura, pomodori],
+      log: [log(lettura, '2026-11-02'), log(lettura, '2026-11-03'), log(pomodori, '2026-11-02', 2), log(pomodori, '2026-11-03', 4)],
+      eccezioni: [{ id: 'e1', taskId: lettura.id, giorno: '2026-11-04', tipo: 'salto', creatoIl: '2026-11-04T10:00:00Z' }],
+    });
+    const s = statistichePerTask(ix, { da: '2026-11-02', a: '2026-11-04' }, {}, '2026-11-04');
+    expect(s.map((x) => x.taskId)).toEqual([lettura.id, pomodori.id]);
+    expect(s[0]).toMatchObject({ completati: 2, contati: 2, saltati: 1, percentuale: 100 });
+    // Pomodori: 2/4, 4/4, oggi 0/4 → (0,5 + 1 + 0) / 3
+    expect(s[1]).toMatchObject({ completati: 1, contati: 3, quantita: 6 });
+    expect(s[1]!.percentuale).toBeCloseTo(50);
   });
 });

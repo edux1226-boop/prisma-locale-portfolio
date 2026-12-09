@@ -440,3 +440,44 @@ export function heatmapAnno(ix: Indice, anno: number, f: Filtro, oggi: GiornoKey
     return { giorno: g, valore, percentuale: s?.percentuale ?? null, livello, futuro: g > oggi };
   });
 }
+
+/* ------------------------------------------------------------------ */
+/* Per task                                                            */
+/* ------------------------------------------------------------------ */
+
+export interface StatTask {
+  taskId: string;
+  /** Giorni in cui è stato completato. */
+  completati: number;
+  /** Giorni in cui contava (richiesto e non saltato, o fatto in più). */
+  contati: number;
+  saltati: number;
+  percentuale: number | null;
+  /** Somma delle quantità (per i contatori). */
+  quantita: number;
+}
+
+/** Come è andato ogni task nel periodo, dal più costante al meno. */
+export function statistichePerTask(ix: Indice, p: Periodo, f: Filtro, oggi: GiornoKey): StatTask[] {
+  const eff = periodoEffettivo(ix, p, oggi);
+  if (!eff) return [];
+  const mappa = new Map<string, StatTask & { somma: number }>();
+  for (const g of intervalloGiorni(eff.da, eff.a)) {
+    const gc = calcolaGiorno(ix, g);
+    for (const v of filtraVoci(gc.voci, f)) {
+      const s = mappa.get(v.task.id) ?? { taskId: v.task.id, completati: 0, contati: 0, saltati: 0, percentuale: null, quantita: 0, somma: 0 };
+      if (v.completato) s.completati++;
+      if (v.saltato) s.saltati++;
+      if (v.conta) {
+        s.contati++;
+        s.somma += v.frazione;
+      }
+      s.quantita += v.quantita;
+      mappa.set(v.task.id, s);
+    }
+  }
+  return [...mappa.values()]
+    .map(({ somma, ...s }) => ({ ...s, percentuale: s.contati > 0 ? (somma / s.contati) * 100 : null }))
+    .filter((s) => s.contati > 0 || s.saltati > 0 || s.quantita > 0)
+    .sort((a, b) => (b.percentuale ?? -1) - (a.percentuale ?? -1) || b.completati - a.completati);
+}

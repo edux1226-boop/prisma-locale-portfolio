@@ -9,7 +9,17 @@ export const ENERGIA = ['🪫', '🥱', '😌', '💪', '⚡'];
 export const ENERGIA_DESCR = ['a terra', 'bassa', 'normale', 'buona', 'altissima'];
 
 /** Umore, energia e una nota. Si salva da sola. Montala con `key={giorno}`. */
-export function Riflessione({ giorno, diario, titolo = "Com'è andata oggi?" }: { giorno: string; diario?: DiarioGiorno; titolo?: string }) {
+export function Riflessione({
+  giorno,
+  diario,
+  titolo = "Com'è andata oggi?",
+  segnaposto = 'Una riga sulla giornata: cosa è andato bene, cosa ti porti a domani',
+}: {
+  giorno: string;
+  diario?: DiarioGiorno;
+  titolo?: string;
+  segnaposto?: string;
+}) {
   const repo = useRepo();
   const [nota, setNota] = useState(diario?.nota ?? '');
   const [salvato, setSalvato] = useState(false);
@@ -50,7 +60,7 @@ export function Riflessione({ giorno, diario, titolo = "Com'è andata oggi?" }: 
       <Scala etichetta="Energia" valore={diario?.energia} onCambia={(v) => void salva({ energia: v })} simboli={ENERGIA} descrizioni={ENERGIA_DESCR} />
       <textarea
         className="campo mt-4 min-h-24 resize-none leading-relaxed"
-        placeholder="Una riga sulla giornata: cosa è andato bene, cosa ti porti a domani"
+        placeholder={segnaposto}
         value={nota}
         maxLength={2000}
         onChange={(e) => cambiaNota(e.target.value)}

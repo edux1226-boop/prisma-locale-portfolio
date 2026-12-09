@@ -2,6 +2,7 @@
  * "Riepilogo del mese" e "Il tuo anno": testi scritti dai numeri, in italiano,
  * sinceri e incoraggianti. Mai una frase che giudica.
  */
+import { alPerc, conArticolo, ilPerc } from './testo';
 import { aggiungiGiorni, aggiungiMesi, differenzaGiorni, fineMese, giornoADate, inizioMese, maxGiorno, type GiornoKey } from './giorno';
 import type { Indice } from './piano';
 import { serieGlobale } from './serie';
@@ -66,10 +67,10 @@ export function riepilogoMese(ix: Indice, inizio: GiornoKey, oggi: GiornoKey, ar
     const media = Math.round(s.percentualeMedia);
     if (prec.percentualeMedia !== null && prec.completati > 0) {
       const delta = Math.round(s.percentualeMedia - prec.percentualeMedia);
-      if (delta >= 3) righe.push(`Giornate completate in media al ${media}%: ${delta} punti in più rispetto a ${nomeMese(precInizio)}.`);
-      else if (delta <= -3) righe.push(`Giornate completate in media al ${media}%, un po' sotto ${nomeMese(precInizio)} (${delta} punti).`);
-      else righe.push(`Giornate completate in media al ${media}%, in linea con ${nomeMese(precInizio)}.`);
-    } else righe.push(`Giornate completate in media al ${media}%.`);
+      if (delta >= 3) righe.push(`Giornate completate in media ${alPerc(media)}: ${delta} punti in più rispetto a ${nomeMese(precInizio)}.`);
+      else if (delta <= -3) righe.push(`Giornate completate in media ${alPerc(media)}, un po' sotto ${nomeMese(precInizio)} (${delta} punti).`);
+      else righe.push(`Giornate completate in media ${alPerc(media)}, in linea con ${nomeMese(precInizio)}.`);
+    } else righe.push(`Giornate completate in media ${alPerc(media)}.`);
   }
 
   // Area più costante, con confronto con i mesi precedenti per il record.
@@ -120,7 +121,7 @@ export function riepilogoMese(ix: Indice, inizio: GiornoKey, oggi: GiornoKey, ar
   }
 
   if (s.migliore && s.peggiore && s.migliore.giorno !== s.peggiore.giorno) {
-    righe.push(`Il tuo giorno più forte è stato il ${GIORNI[s.migliore.giorno]}.`);
+    righe.push(`Il tuo giorno più forte è stato ${conArticolo(GIORNI[s.migliore.giorno]!)}.`);
   }
 
   const umori = diarioNelPeriodo(ix, inizio, fine);
@@ -156,7 +157,7 @@ export function riepilogoAnno(ix: Indice, anno: number, oggi: GiornoKey, aree: A
   }
   const righe: string[] = [];
   righe.push(`Nel ${anno} hai completato ${numero(s.completati)} task, in ${s.giorniAttivi} giorni attivi.`);
-  if (s.percentualeMedia !== null) righe.push(`Hai portato a termine in media il ${Math.round(s.percentualeMedia)}% di quello che avevi in programma.`);
+  if (s.percentualeMedia !== null) righe.push(`Hai portato a termine in media ${ilPerc(s.percentualeMedia)} di quello che avevi in programma.`);
 
   // Mese migliore
   let migliore: { inizio: GiornoKey; media: number } | null = null;
@@ -164,7 +165,7 @@ export function riepilogoAnno(ix: Indice, anno: number, oggi: GiornoKey, aree: A
     const sm = statistichePeriodo(ix, { da: m, a: fineMese(m) }, {}, oggi);
     if (sm.percentualeMedia !== null && sm.giorniConDati >= 10 && (!migliore || sm.percentualeMedia > migliore.media)) migliore = { inizio: m, media: sm.percentualeMedia };
   }
-  if (migliore) righe.push(`Il tuo mese migliore è stato ${nomeMese(migliore.inizio)}, al ${Math.round(migliore.media)}%.`);
+  if (migliore) righe.push(`Il tuo mese migliore è stato ${nomeMese(migliore.inizio)}, ${alPerc(migliore.media)}.`);
 
   const area = areaPiuCostante(s, mappa);
   if (area) {
