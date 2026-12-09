@@ -3,7 +3,7 @@ import { it } from 'date-fns/locale/it';
 import { useMemo, useState } from 'react';
 import { useLocation, useSearch } from 'wouter';
 import { useDati } from '../../data/RepoProvider';
-import { aggiungiGiorni, formatoOra, giornoADate, giornoSettimana, inizioMese, intervalloGiorni, type GiornoKey } from '../../domain/giorno';
+import { aggiungiGiorni, formatoOra, giornoADate, giornoSettimana, inizioMese, type GiornoKey } from '../../domain/giorno';
 import { etichettaConfronto, etichettaPeriodo, inCorso, periodoDi, puoSpostare, sposta, type SceltaPeriodo, type TipoPeriodo } from '../../domain/periodi';
 import { mesePrecedente, riepilogoAnno, riepilogoMese } from '../../domain/riepilogo';
 import { serieArea, serieGlobale, serieTask, type Serie } from '../../domain/serie';
@@ -21,6 +21,7 @@ import {
   type Filtro,
   type StatPeriodo,
 } from '../../domain/statistiche';
+import { durataStimata, sintesiPeriodo } from '../../domain/sintesi';
 import { conArticolo, ilPerc } from '../../domain/testo';
 import type { Area, Task } from '../../domain/tipi';
 import { CampoData, Chip, Intestazione, Pulsante, PulsanteIcona, Segmentato, Vuoto } from '../../ui/base';
@@ -133,6 +134,9 @@ function Pagina({ search }: { search: string }) {
 
   // Senza dati nel periodo prima non c'è niente da confrontare: meglio tacere che dire "0".
   const nomeConfronto = confronto && prec && prec.giorniConDati > 0 ? etichettaConfronto(scelta, confronto, oggi) : null;
+  const sintesi = filtro.taskId ? null : sintesiPeriodo(etichettaPeriodo(scelta, periodo, oggi), stat, prec, nomeConfronto, mappaAree);
+  // Nei primi giorni del mese il riepilogo del mese appena chiuso sta in cima.
+  const riepilogoInCima = Number(oggi.slice(8)) <= 7;
   const tipoBreve: Array<{ valore: TipoPeriodo; testo: string }> = [
     { valore: 'settimana', testo: 'Sett.' },
     { valore: 'mese', testo: 'Mese' },
@@ -217,13 +221,14 @@ function Pagina({ search }: { search: string }) {
       </div>
 
       <div className="mt-4 space-y-3 px-4">
+        {riepilogoInCima && <Riepiloghi onApri={setRiepilogo} />}
+        {sintesi && <p className="px-1 text-[17px] leading-snug font-semibold text-pretty">{sintesi}</p>}
         <Numeri stat={stat} prec={prec} nomeConfronto={nomeConfronto} serie={serie} periodo={periodo} oggi={oggi} taskSel={taskSel} />
 
         {stat.giorniConDati === 0 ? (
           <p className="rounded-[var(--radius-gruppo)] bg-superficie px-5 py-6 text-center text-[15px] text-tenue">Niente in programma in questo periodo{taskSel ? ' per questo task' : ''}.</p>
         ) : (
           <>
-            <Andamento stat={stat} />
             {!filtro.areaId && stat.perArea.length > 0 && <Aree stat={stat} aree={mappaAree} />}
             {perTask.length > 0 && (
               <Sezione titolo={`I task di ${areaSel?.nome ?? ''}`}>
@@ -255,17 +260,17 @@ function Pagina({ search }: { search: string }) {
                 </ul>
               </Sezione>
             )}
+            <Andamento stat={stat} />
             {stat.contatori.length > 0 && <Contatori stat={stat} aree={mappaAree} />}
             <Ritmo stat={stat} />
             <UmoreEnergia umore={stat.umore} energia={stat.energia} giorni={stat.giorniConDati} />
           </>
         )}
 
-        <Anno filtro={filtro} />
+        {/* In settimana e mese la mappa ripeterebbe il calendario dello Storico. */}
+        {(scelta.tipo === 'anno' || scelta.tipo === 'sempre') && <Anno filtro={filtro} />}
 
-        {!filtro.areaId && <SerieAree aree={aree} />}
-
-        <Riepiloghi onApri={setRiepilogo} />
+        {!riepilogoInCima && <Riepiloghi onApri={setRiepilogo} />}
       </div>
 
       <Foglio aperto={personalizzato} onChiudi={() => setPersonalizzato(false)} titolo="Scegli il periodo">
@@ -351,7 +356,8 @@ function Numeri({
   oggi: GiornoKey;
   taskSel?: Task;
 }) {
-  const giorniPeriodo = stat.periodo ? intervalloGiorni(stat.periodo.da, stat.periodo.a).length : 0;
+  // Su quanti giorni c'era davvero qualcosa da fare: un task dal lunedì al venerdì non ha weekend da recuperare.
+  const giorniInProgramma = stat.giorni.filter((g) => !g.pausa && (g.contati > 0 || g.saltati > 0)).length;
   const contatore = taskSel?.tipo === 'contatore' ? stat.contatori.find((c) => c.taskId === taskSel.id) : undefined;
   const contatorePrec = taskSel && prec ? prec.contatori.find((c) => c.taskId === taskSel.id) : undefined;
   const unitaSerie = serie.unita === 'settimane' ? (serie.attuale === 1 ? 'settimana' : 'settimane') : serie.attuale === 1 ? 'giorno' : 'giorni';
@@ -365,8 +371,8 @@ function Numeri({
         />
         {contatore ? (
           <Tessera
-            etichetta={`Totale ${contatore.unita}`.trim()}
-            valore={numero.format(contatore.totale)}
+            etichetta={MINUTI.test(contatore.unita) ? 'Tempo totale' : `Totale ${contatore.unita}`.trim()}
+            valore={MINUTI.test(contatore.unita) ? durata(contatore.totale) : numero.format(contatore.totale)}
             sotto={<Delta attuale={contatore.totale} precedente={contatorePrec?.totale ?? (prec ? 0 : null)} nome={nomeConfronto} />}
           />
         ) : (
@@ -377,10 +383,10 @@ function Numeri({
           valore={
             <>
               {stat.giorniAttivi}
-              <span className="text-[16px] font-semibold text-tenue"> su {giorniPeriodo}</span>
+              <span className="text-[16px] font-semibold text-tenue"> su {giorniInProgramma}</span>
             </>
           }
-          sotto={stat.giorniPausa > 0 ? <span className="text-[12.5px] text-tenue">{stat.giorniPausa} di pausa</span> : undefined}
+          sotto={<span className="text-[12.5px] text-tenue">in programma{stat.giorniPausa > 0 ? ` · ${stat.giorniPausa} di pausa` : ''}</span>}
         />
         <Tessera
           etichetta={taskSel ? 'Serie del task' : 'Serie attuale'}
@@ -450,44 +456,63 @@ function Andamento({ stat }: { stat: StatPeriodo }) {
 }
 
 function Aree({ stat, aree }: { stat: StatPeriodo; aree: Map<string, Area> }) {
+  const { indice, oggi } = useDati();
   const righe = [...stat.perArea].filter((a) => aree.has(a.areaId) && (a.contati > 0 || a.minuti > 0)).sort((a, b) => (aree.get(a.areaId)!.ordine ?? 0) - (aree.get(b.areaId)!.ordine ?? 0));
   const totale = righe.reduce((s, a) => s + a.minuti, 0);
-  const maxMin = Math.max(1, ...righe.map((a) => a.minuti));
+  // I giorni sono già calcolati e in cache nell'indice: qui si scorrono soltanto.
+  const serie = new Map(righe.map((a) => [a.areaId, serieArea(indice, a.areaId, oggi)]));
   if (righe.length === 0) return null;
   return (
-    <Sezione titolo="Le tue aree" sotto={totale > 0 ? `Circa ${durata(totale)} in tutto, stimate dalle durate dei task.` : 'Aggiungi una durata ai task per vedere anche il tempo.'}>
-      {totale > 0 && (
-        <div className="mb-4 flex h-3 overflow-hidden rounded-full" role="img" aria-label="Divisione del tempo tra le aree">
-          {righe
-            .filter((a) => a.minuti > 0)
-            .map((a, i) => (
-              <span key={a.areaId} style={{ width: `${(a.minuti / totale) * 100}%`, background: pieno(aree.get(a.areaId)!.colore), marginLeft: i ? 2 : 0 }} />
-            ))}
-        </div>
-      )}
-      <ul className="space-y-3.5">
+    <Sezione titolo="Le tue aree" sotto="La barra di ogni area è quanto hai fatto di quello che avevi in programma.">
+      <ul className="space-y-4">
         {righe.map((a) => {
           const area = aree.get(a.areaId)!;
+          const s = serie.get(a.areaId);
           return (
             <li key={a.areaId} style={stileArea(area)}>
-              <div className="mb-1 flex items-baseline gap-2">
+              <div className="mb-1.5 flex items-baseline gap-2">
                 <span aria-hidden="true">{area.emoji}</span>
                 <span className="min-w-0 flex-1 truncate text-[15.5px] font-semibold">{area.nome}</span>
-                {totale > 0 && <span className="text-[14px] font-semibold tabular-nums">{a.minuti > 0 ? durata(a.minuti) : '–'}</span>}
+                <span className="text-[15px] font-bold tabular-nums">{a.percentuale === null ? '–' : `${Math.round(a.percentuale)}%`}</span>
               </div>
-              {totale > 0 && <Barra frazione={a.minuti / maxMin} colore="var(--a)" etichetta={`${area.nome}: ${durata(a.minuti)}`} />}
-              <p className="mt-1 text-[13px] text-tenue">
-                {a.percentuale === null ? 'niente di richiesto' : `${Math.round(a.percentuale)}% fatto`} · {a.completati} {a.completati === 1 ? 'completamento' : 'completamenti'}
-                {totale > 0 && a.minuti > 0 ? ` · ${Math.round((a.minuti / totale) * 100)}% del tempo` : ''}
+              <Barra frazione={(a.percentuale ?? 0) / 100} colore="var(--a)" etichetta={`${area.nome}: ${a.percentuale === null ? 'niente in programma' : `${Math.round(a.percentuale)}% fatto`}`} />
+              <p className="mt-1.5 text-[13px] text-tenue">
+                {a.completati} {a.completati === 1 ? 'volta' : 'volte'}
+                {a.minuti > 0 ? ` · ${durataStimata(a.minuti)}` : ''}
+                {s && s.record > 0 ? ` · serie ${s.attuale} ${s.attuale === 1 ? 'giorno' : 'giorni'}${s.record > s.attuale ? ` (record ${s.record})` : ''}` : ''}
               </p>
             </li>
           );
         })}
       </ul>
+      {totale > 0 && (
+        <div className="mt-5 border-t border-filo pt-4">
+          <p className="mb-2 text-[14px] leading-snug text-tenue">
+            Dove è andato il tempo: {durataStimata(totale)} in tutto, stimate dalle durate dei task.
+          </p>
+          <div className="flex h-3 overflow-hidden rounded-full" role="img" aria-label="Divisione del tempo tra le aree, dettagli nella tabella">
+            {righe
+              .filter((a) => a.minuti > 0)
+              .map((a, i) => (
+                <span key={a.areaId} style={{ width: `${(a.minuti / totale) * 100}%`, background: pieno(aree.get(a.areaId)!.colore), marginLeft: i ? 2 : 0 }} />
+              ))}
+          </div>
+          <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-tenue">
+            {righe
+              .filter((a) => a.minuti > 0)
+              .map((a) => (
+                <li key={a.areaId} className="flex items-center gap-1.5" style={stileArea(aree.get(a.areaId))}>
+                  <span className="size-2.5 rounded-[3px] bg-[var(--a)]" aria-hidden="true" />
+                  {aree.get(a.areaId)!.nome} {Math.round((a.minuti / totale) * 100)}%
+                </li>
+              ))}
+          </ul>
+        </div>
+      )}
       <TabellaDati
         titolo="Aree"
-        colonne={['Area', '% fatto', 'Fatti', 'Tempo']}
-        righe={righe.map((a) => [aree.get(a.areaId)!.nome, a.percentuale === null ? '–' : `${Math.round(a.percentuale)}%`, a.completati, a.minuti > 0 ? durata(a.minuti) : '–'])}
+        colonne={['Area', '% fatto', 'Volte', 'Tempo']}
+        righe={righe.map((a) => [aree.get(a.areaId)!.nome, a.percentuale === null ? '–' : `${Math.round(a.percentuale)}%`, a.completati, a.minuti > 0 ? durataStimata(a.minuti) : '–'])}
       />
     </Sezione>
   );
@@ -533,6 +558,9 @@ function Ritmo({ stat }: { stat: StatPeriodo }) {
   if (stat.migliore) evid.add(ordine.indexOf(stat.migliore.giorno));
   if (stat.peggiore && stat.peggiore.giorno !== stat.migliore?.giorno) evid.add(ordine.indexOf(stat.peggiore.giorno));
   const totOre = stat.perOra.reduce((s, x) => s + x, 0);
+  // L'asse delle ore parte da quando finisce la tua giornata: l'una di notte sta alla fine, non all'inizio.
+  const inizioOre = Math.floor(impostazioni.fineGiornataMin / 60) % 24;
+  const ore = Array.from({ length: 24 }, (_, i) => (inizioOre + i) % 24);
 
   return (
     <Sezione
@@ -543,6 +571,7 @@ function Ritmo({ stat }: { stat: StatPeriodo }) {
           : 'Servono più giorni per dire qual è il tuo giorno migliore.'
       }
     >
+      {stat.migliore && (
       <GraficoColonne
         valori={valori}
         etichette={ordine.map((g) => NOMI_GIORNI[g - 1]!.slice(0, 3))}
@@ -554,12 +583,15 @@ function Ritmo({ stat }: { stat: StatPeriodo }) {
         }}
         descrizione="Percentuale media per giorno della settimana"
       />
+      )}
+      {stat.migliore && (
       <TabellaDati
         titolo="Media per giorno della settimana"
         colonne={['Giorno', 'Media', 'Giorni']}
         righe={perGiorno.map((x, i) => [NOMI_GIORNI[ordine[i]! - 1]!, x?.media == null ? '–' : `${Math.round(x.media)}%`, x?.giorni ?? 0])}
       />
-      {totOre >= 5 && (
+      )}
+      {totOre >= 10 && (
         <div className="mt-4 border-t border-filo pt-4">
           <p className="mb-2 text-[14px] leading-snug text-tenue">
             {stat.oraMigliore !== null
@@ -568,16 +600,19 @@ function Ritmo({ stat }: { stat: StatPeriodo }) {
             Conta solo quello che segni sul momento.
           </p>
           <GraficoColonne
-            valori={stat.perOra}
-            etichette={stat.perOra.map((_, h) => String(h))}
-            mostraEtichetta={(h) => h % 6 === 0}
-            evidenzia={new Set(stat.oraMigliore === null ? [] : [stat.oraMigliore])}
-            formato={(v) => String(v)}
-            dettaglio={(h) => `${formatoOra(h * 60)}–${formatoOra(((h + 1) % 24) * 60)}: ${stat.perOra[h]} ${stat.perOra[h] === 1 ? 'registrazione' : 'registrazioni'}`}
+            valori={ore.map((h) => stat.perOra[h]!)}
+            etichette={ore.map((h) => String(h).padStart(2, '0'))}
+            mostraEtichetta={(i) => i % 6 === 0}
+            evidenzia={new Set(stat.oraMigliore === null ? [] : [ore.indexOf(stat.oraMigliore)])}
+            formato={(v) => `${v} volte`}
+            dettaglio={(i) => {
+              const h = ore[i]!;
+              return `${formatoOra(h * 60)}–${formatoOra(((h + 1) % 24) * 60)}: ${stat.perOra[h]} ${stat.perOra[h] === 1 ? 'volta' : 'volte'}`;
+            }}
             descrizione="Registrazioni per ora del giorno"
             altezza={100}
           />
-          <TabellaDati titolo="Registrazioni per ora" colonne={['Ora', 'Registrazioni']} righe={stat.perOra.map((n, h) => [`${formatoOra(h * 60)}`, n])} />
+          <TabellaDati titolo="Registrazioni per ora" colonne={['Ora', 'Volte']} righe={ore.map((h) => [`${formatoOra(h * 60)}`, stat.perOra[h]!])} />
         </div>
       )}
     </Sezione>
@@ -684,35 +719,6 @@ function Anno({ filtro }: { filtro: Filtro }) {
           </span>
         )}
       </div>
-    </Sezione>
-  );
-}
-
-function SerieAree({ aree }: { aree: Area[] }) {
-  const { indice, oggi, impostazioni } = useDati();
-  const righe = useMemo(
-    () => aree.filter((a) => !a.archiviata).map((a) => ({ a, s: serieArea(indice, a.id, oggi) })).filter((x) => x.s.record > 0),
-    [aree, indice, oggi],
-  );
-  if (righe.length === 0) return null;
-  return (
-    <Sezione titolo="Serie per area" sotto={`Giorni di fila con almeno una cosa fatta nell'area. La serie generale vuole almeno ${ilPerc(impostazioni.sogliaSerie)} della giornata; saltati e pause non la rompono.`}>
-      <ul className="divide-y divide-filo/70">
-        {righe.map(({ a, s }) => (
-          <li key={a.id} style={stileArea(a)} className="flex min-h-12 items-center gap-3 py-1.5">
-            <span className="grid size-8 place-items-center rounded-[10px] bg-[var(--a-v)] text-[17px]" aria-hidden="true">
-              {a.emoji}
-            </span>
-            <span className="min-w-0 flex-1 truncate text-[15.5px] font-medium">{a.nome}</span>
-            <span className="text-right text-[14px] leading-tight">
-              <span className="block font-bold">
-                {s.attuale} {s.attuale === 1 ? 'giorno' : 'giorni'}
-              </span>
-              <span className="text-[12.5px] text-tenue">record {s.record}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
     </Sezione>
   );
 }

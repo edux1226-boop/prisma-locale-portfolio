@@ -92,3 +92,23 @@ Il revisore ha confermato le correzioni di M1 e trovato sei punti. Tutti accolti
    il paragrafo sui promemoria è due righe più "Perché?".
 6. **Ricerca**: dice "8 note" e, sopra, mostra i task col nome cercato ("Palestra · fatto in 34
    giorni") che portano alle statistiche di quel task.
+
+## M3 · Statistiche
+
+Giudizio del revisore: "solida e onesta". Sei punti, tutti accolti:
+
+1. **Numeri che fanno sembrare peggio di come vanno le cose.** "57 su 91 giorni" per un task dal
+   lunedì al venerdì → ora "su N in programma" (giorni con qualcosa di previsto, pause escluse).
+   La serie d'area resta in giorni, ma i giorni senza niente di richiesto sono neutri, quindi
+   un'area fatta di "3 volte a settimana" non si azzera nei giorni liberi.
+2. **Cosa vedere per primo.** In cima una frase ("Dicembre 2026: 86%, 26 punti più di novembre.
+   Divertimento e Giorgia vanno bene."), poi le tessere, poi subito "Le tue aree" con la serie
+   dentro ogni riga (la sezione "Serie per area" non c'è più). La mappa dell'anno solo in Anno
+   e Sempre. Il riepilogo del mese chiuso sale in cima nei primi 7 giorni del mese.
+3. **"Le tue aree" era ambigua.** La barra di ogni area ora è la % fatta; il tempo è una riga a
+   parte con la sua barra divisa e una legenda. Le ore sono dette come stima ("circa 5,5 h").
+4. **Fasce orarie.** "19 volte" invece di "19"; l'asse parte dalla fine della giornata (04:00),
+   così l'una di notte sta alla fine.
+5. **Testi.** Niente confronti finti quando il periodo prima è vuoto; "all'8 dic", "l'89%",
+   "la domenica"; i minuti sopra l'ora sempre in ore.
+6. **Ritmo con pochi dati.** Sotto la soglia niente barre, solo il testo.
