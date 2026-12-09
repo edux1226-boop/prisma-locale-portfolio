@@ -1,0 +1,195 @@
+@import '@fontsource-variable/bricolage-grotesque/opsz.css';
+@import 'tailwindcss';
+
+/*
+ * Passo — sistema visivo.
+ * L'interfaccia è quasi acromatica (gesso e inchiostro di giorno, notte blu di sera):
+ * il colore arriva solo dalle aree, cioè da quello che fai.
+ */
+
+@custom-variant dark (&:where([data-tema='scuro'], [data-tema='scuro'] *));
+
+@theme {
+  --font-sans: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-fondo: var(--fondo);
+  --color-superficie: var(--superficie);
+  --color-superficie-2: var(--superficie-2);
+  --color-inchiostro: var(--inchiostro);
+  --color-tenue: var(--tenue);
+  --color-filo: var(--filo);
+  --color-premuto: var(--premuto);
+  --color-positivo: var(--positivo);
+  --color-avviso: var(--avviso);
+  --color-errore: var(--errore);
+
+  --radius-foglio: 28px;
+  --radius-gruppo: 20px;
+  --radius-campo: 14px;
+
+  --ease-molla: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ease-uscita: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  color-scheme: light;
+  --fondo: #f1f2ee;
+  --superficie: #ffffff;
+  --superficie-2: #e8e9e4;
+  --inchiostro: #16171b;
+  --tenue: #5b5e67;
+  --filo: #dcddd7;
+  --premuto: rgb(22 23 27 / 0.06);
+  --positivo: #1f7a4d;
+  --avviso: #9a5b00;
+  --errore: #b3261e;
+  --vetro: rgb(241 242 238 / 0.82);
+  --su-pieno: #ffffff;
+
+  /* Aree: --x pieno (grafica, ≥3:1), --x-t testo (≥4.5:1), --x-v velatura di sfondo */
+  --indaco: #4f5bd5;     --indaco-t: #3d47b8;     --indaco-v: #e9ebfb;
+  --viola: #8a4fd0;      --viola-t: #7339b8;      --viola-v: #f1e9fb;
+  --corallo: #e0533d;    --corallo-t: #b8381f;    --corallo-v: #fcebe7;
+  --ambra: #b77605;      --ambra-t: #8a5800;      --ambra-v: #fbf1dc;
+  --rosa: #d9487e;       --rosa-t: #b42d62;       --rosa-v: #fbe8ef;
+  --ottanio: #0e8c86;    --ottanio-t: #0a6f6a;    --ottanio-v: #dff3f1;
+  --salvia: #5a8f56;     --salvia-t: #3f7340;     --salvia-v: #e7f1e5;
+  --cielo: #2386c8;      --cielo-t: #156aa3;      --cielo-v: #e1f0fa;
+  --oliva: #7a8120;      --oliva-t: #5c6216;      --oliva-v: #f0f1d9;
+  --terracotta: #b5552e; --terracotta-t: #9a4321; --terracotta-v: #f8e9e1;
+  --prugna: #8e3d6b;     --prugna-t: #7a2f5a;     --prugna-v: #f5e6ee;
+  --ardesia: #5d6b7e;    --ardesia-t: #4a5769;    --ardesia-v: #e8ecf1;
+
+  --sicura-alto: env(safe-area-inset-top, 0px);
+  --sicura-basso: env(safe-area-inset-bottom, 0px);
+  --altezza-tab: 64px;
+}
+
+[data-tema='scuro'] {
+  color-scheme: dark;
+  --fondo: #0e1014;
+  --superficie: #171a20;
+  --superficie-2: #20242c;
+  --inchiostro: #ecedf0;
+  --tenue: #a0a5b0;
+  --filo: #2a2f38;
+  --premuto: rgb(236 237 240 / 0.07);
+  --positivo: #5fcf94;
+  --avviso: #f0b54a;
+  --errore: #ff8a80;
+  --vetro: rgb(14 16 20 / 0.8);
+  --su-pieno: #0e1014;
+
+  --indaco: #8c95ff;     --indaco-t: #a3aaff;     --indaco-v: #1d2140;
+  --viola: #b993ff;      --viola-t: #c8aaff;      --viola-v: #261c3d;
+  --corallo: #ff8a73;    --corallo-t: #ff9d8a;    --corallo-v: #3a1d18;
+  --ambra: #f5b640;      --ambra-t: #f7c463;      --ambra-v: #33260d;
+  --rosa: #ff8db5;       --rosa-t: #ffa3c3;       --rosa-v: #3b1a27;
+  --ottanio: #3cc9bf;    --ottanio-t: #5ed6cd;    --ottanio-v: #0f2e2c;
+  --salvia: #93c78d;     --salvia-t: #a6d3a1;     --salvia-v: #1c2a1b;
+  --cielo: #6cc0f5;      --cielo-t: #8acdf7;      --cielo-v: #122a3a;
+  --oliva: #c2c95a;      --oliva-t: #cfd57a;      --oliva-v: #2a2c12;
+  --terracotta: #e5875e; --terracotta-t: #eb9e7c; --terracotta-v: #35201a;
+  --prugna: #d27fae;     --prugna-t: #dc98be;     --prugna-v: #33192a;
+  --ardesia: #a3b1c4;    --ardesia-t: #b6c2d2;    --ardesia-v: #1f252e;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    background: var(--fondo);
+    color: var(--inchiostro);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior-y: none;
+  }
+  body {
+    min-height: 100dvh;
+    margin: 0;
+  }
+  button,
+  [role='button'],
+  label {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+  }
+  :focus-visible {
+    outline: 2.5px solid var(--inchiostro);
+    outline-offset: 2px;
+    border-radius: 10px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--cielo) 35%, transparent);
+  }
+  input,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+  /* iOS ingrandisce i campi sotto i 16px: mai. */
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
+}
+
+@layer components {
+  .ospite-toast {
+    bottom: calc(var(--altezza-tab) + var(--sicura-basso) + 92px);
+  }
+  /* Con un foglio aperto il toast va in alto, per non coprire il foglio. */
+  html[data-foglio] .ospite-toast {
+    bottom: auto;
+    top: calc(10px + var(--sicura-alto));
+  }
+  .titolo-display {
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.02;
+    font-stretch: 92%;
+  }
+  .campo {
+    width: 100%;
+    min-height: 48px;
+    border-radius: var(--radius-campo);
+    background: var(--superficie-2);
+    padding: 12px 14px;
+    border: 1.5px solid transparent;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .campo:focus {
+    border-color: var(--inchiostro);
+  }
+  .campo::placeholder {
+    color: var(--tenue);
+    opacity: 0.85;
+  }
+  .scorri-nascosto {
+    scrollbar-width: none;
+  }
+  .scorri-nascosto::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

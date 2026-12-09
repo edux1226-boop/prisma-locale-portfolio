@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="it" data-tema="chiaro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Passo</title>
+    <meta name="description" content="La tua giornata, i tuoi progressi, un passo alla volta." />
+    <meta name="theme-color" content="#f1f2ee" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Passo" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- SPLASH -->
+    <script>
+      // Tema prima del primo disegno: niente lampo bianco aprendo l'app di notte.
+      try {
+        var t = localStorage.getItem('passo:tema') || 'auto';
+        var scuro = t === 'scuro' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.tema = scuro ? 'scuro' : 'chiaro';
+        document.querySelector('meta[name=theme-color]').setAttribute('content', scuro ? '#0e1014' : '#f1f2ee');
+      } catch (e) {}
+    </script>
+    <style>
+      html[data-tema='scuro'] { background: #0e1014; }
+      html[data-tema='chiaro'] { background: #f1f2ee; }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <noscript>Passo ha bisogno di JavaScript per funzionare.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

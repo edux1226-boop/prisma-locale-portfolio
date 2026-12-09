@@ -58,7 +58,6 @@ function istante(g: GiornoKey, ora: number, minuto: number): string {
 export function generaDemo(oggi: GiornoKey, opzioni: OpzioniCalcolo, seme = 42): Partial<Tabelle> {
   const rnd = prng(seme);
   const inizio = aggiungiGiorni(oggi, -90);
-  const adesso = new Date().toISOString();
   const creato = istante(inizio, 9, 0);
 
   const task: Task[] = MODELLI.map((m, i) => ({
