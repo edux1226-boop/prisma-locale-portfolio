@@ -30,16 +30,28 @@ const PROPOSTE: Proposta[] = [
 
 const ORE_FINE = [0, 120, 180, 240, 300];
 
+/** Su iPhone, Safari e l'app sulla schermata Home hanno dati separati: meglio installarla prima di cominciare. */
+function iPhoneNelBrowser(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = (navigator as Navigator & { standalone?: boolean }).standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  return ios && !standalone;
+}
+
 export function Onboarding() {
   const repo = useRepo();
   const { aree, oggi, impostazioni } = useDati();
   const [passo, setPasso] = useState(0);
+  const [installa, setInstalla] = useState(iPhoneNelBrowser);
   const [nome, setNome] = useState('');
   const [fine, setFine] = useState(impostazioni.fineGiornataMin);
   const [scelte, setScelte] = useState<string[]>([]);
   const [mio, setMio] = useState('');
   const [mioArea, setMioArea] = useState('area-studio');
   const [miei, setMiei] = useState<Array<{ titolo: string; areaId: string }>>([]);
+  const [essenziali, setEssenziali] = useState<string[]>([]);
+  const titoliScelti = [...PROPOSTE.filter((p) => scelte.includes(p.titolo)).map((p) => p.titolo), ...miei.map((t) => t.titolo)];
+  const essenzialiValidi = essenziali.filter((t) => titoliScelti.includes(t));
 
   async function fine_() {
     const adesso = adessoIso();
@@ -48,13 +60,13 @@ export function Onboarding() {
     for (const p of PROPOSTE.filter((x) => scelte.includes(x.titolo))) {
       nuovi.push({
         id: nuovoId(), titolo: p.titolo, areaId: p.areaId, tipo: p.tipo ?? 'check', unita: p.unita, passo: p.unita === 'min' ? 15 : 1,
-        priorita: 2, essenziale: false, ordine: ordine++, archiviato: false, creatoIl: adesso, aggiornatoIl: adesso,
+        priorita: 2, essenziale: essenzialiValidi.includes(p.titolo), ordine: ordine++, archiviato: false, creatoIl: adesso, aggiornatoIl: adesso,
         revisioni: [{ dal: oggi, ricorrenza: p.ricorrenza, obiettivo: p.obiettivo ?? 1, durataStimataMin: p.durata }],
       });
     }
     for (const t of miei) {
       nuovi.push({
-        id: nuovoId(), titolo: t.titolo, areaId: t.areaId, tipo: 'check', passo: 1, priorita: 2, essenziale: false, ordine: ordine++,
+        id: nuovoId(), titolo: t.titolo, areaId: t.areaId, tipo: 'check', passo: 1, priorita: 2, essenziale: essenzialiValidi.includes(t.titolo), ordine: ordine++,
         archiviato: false, creatoIl: adesso, aggiornatoIl: adesso, revisioni: [{ dal: oggi, ricorrenza: { tipo: 'ogni-giorno' }, obiettivo: 1 }],
       });
     }
@@ -165,8 +177,29 @@ export function Onboarding() {
           Aggiungi
         </Pulsante>
       </form>
+      {titoliScelti.length > 0 && (
+        <div className="mt-6">
+          <h2 className="text-[17px] font-bold">Quali non vuoi saltare mai?</h2>
+          <p className="mt-1 text-[15px] leading-snug text-tenue">
+            Sono i tuoi essenziali: nei giorni pesanti, con il Giorno minimo, bastano loro. Fino a tre.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Task essenziali">
+            {[...new Set(titoliScelti)].map((t) => {
+              const on = essenzialiValidi.includes(t);
+              const pieno = !on && essenzialiValidi.length >= 3;
+              return (
+                <Chip key={t} attivo={on} disabled={pieno} onClick={() => setEssenziali(on ? essenzialiValidi.filter((x) => x !== t) : [...essenzialiValidi, t])}>
+                  {on && <Icona nome="foglia" dimensione={15} />} {t}
+                </Chip>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>,
   ];
+
+  if (installa) return <PrimaInstalla onContinua={() => setInstalla(false)} />;
 
   const ultimo = passo === schermate.length - 1;
   return (
@@ -192,6 +225,44 @@ export function Onboarding() {
       </div>
       <Pulsante pieno onClick={() => (ultimo ? void fine_() : setPasso(passo + 1))}>
         {ultimo ? (scelte.length + miei.length > 0 ? 'Comincia' : 'Comincia senza task') : 'Avanti'}
+      </Pulsante>
+    </main>
+  );
+}
+
+function PrimaInstalla({ onContinua }: { onContinua: () => void }) {
+  const passi = [
+    <>
+      Tocca <b>Condividi</b> <Icona nome="condividi" dimensione={18} className="inline -mt-1" /> nella barra di Safari.
+    </>,
+    <>
+      Scorri e scegli <b>Aggiungi alla schermata Home</b>.
+    </>,
+    <>
+      Apri Passo dall'icona sulla schermata Home e comincia da lì.
+    </>,
+  ];
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-lg flex-col px-6" style={{ paddingTop: 'calc(40px + var(--sicura-alto))', paddingBottom: 'calc(16px + var(--sicura-basso))' }}>
+      <div className="flex-1">
+        <Spettro />
+        <h1 className="titolo-display mt-8 text-[38px]">Prima installala.</h1>
+        <p className="mt-4 text-[17px] leading-relaxed text-tenue">
+          Su iPhone, Passo funziona meglio dalla schermata Home: si apre a tutto schermo, va anche senza rete e i tuoi dati stanno lì. Quelli che segni qui in Safari non passano all'app.
+        </p>
+        <ol className="mt-7 space-y-4">
+          {passi.map((p, i) => (
+            <li key={i} className="flex gap-3.5 text-[16px] leading-snug">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-superficie text-[15px] font-bold" aria-hidden="true">
+                {i + 1}
+              </span>
+              <span className="pt-1">{p}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <Pulsante variante="fantasma" pieno onClick={onContinua}>
+        Continua in Safari
       </Pulsante>
     </main>
   );

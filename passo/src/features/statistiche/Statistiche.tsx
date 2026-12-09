@@ -22,7 +22,7 @@ import {
   type StatPeriodo,
 } from '../../domain/statistiche';
 import { durataStimata, sintesiPeriodo } from '../../domain/sintesi';
-import { conArticolo, ilPerc } from '../../domain/testo';
+import { conArticolo, ilPerc, primaDelGiorno } from '../../domain/testo';
 import type { Area, Task } from '../../domain/tipi';
 import { CampoData, Chip, Intestazione, Pulsante, PulsanteIcona, Segmentato, Vuoto } from '../../ui/base';
 import { pieno, stileArea } from '../../ui/colori';
@@ -45,16 +45,14 @@ export function durata(min: number): string {
 
 const d = (g: GiornoKey, f: string) => format(giornoADate(g), f, { locale: it });
 
-/** "dal 3 dic", ma "dall'8 dic". */
+/** "dal 3 dic", ma "dall'1 dic" e "dall'8 dic". */
 function dalGiorno(g: GiornoKey): string {
-  const giorno = Number(g.slice(8));
-  return `${giorno === 8 || giorno === 11 ? "dall'" : 'dal '}${d(g, 'd MMM')}`;
+  return `${primaDelGiorno('dal', Number(g.slice(8)))}${d(g, 'd MMM')}`;
 }
 
-/** "al 3 dic", ma "all'8 dic" e "all'11 dic". */
+/** "al 3 dic", ma "all'1 dic", "all'8 dic" e "all'11 dic". */
 function alGiorno(g: GiornoKey): string {
-  const giorno = Number(g.slice(8));
-  return `${giorno === 8 || giorno === 11 ? "all'" : 'al '}${d(g, 'd MMM yyyy')}`;
+  return `${primaDelGiorno('al', Number(g.slice(8)))}${d(g, 'd MMM yyyy')}`;
 }
 
 const maiuscola = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);

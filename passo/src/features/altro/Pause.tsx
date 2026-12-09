@@ -5,6 +5,7 @@ import { useLocation } from 'wouter';
 import { useDati, useRepo } from '../../data/RepoProvider';
 import { aggiungiGiorni, differenzaGiorni, giornoADate, type GiornoKey } from '../../domain/giorno';
 import { GIORNI_RECUPERO_SERIE } from '../../domain/piano';
+import { primaDelGiorno } from '../../domain/testo';
 import type { Pausa } from '../../domain/tipi';
 import { Intestazione, Pulsante, Vuoto } from '../../ui/base';
 import { Foglio } from '../../ui/Foglio';
@@ -18,7 +19,9 @@ export function descriviPausa(p: Pausa, oggi: GiornoKey): string {
   if (!p.al) {
     if (p.dal > oggi) return `dal ${f(p.dal, 'EEE d MMM')}, fino a quando riparti`;
     const giorno = differenzaGiorni(p.dal, oggi) + 1;
-    return p.dal === oggi ? 'da oggi, fino a quando riparti' : `dal ${f(p.dal, 'd MMM')} · oggi è il ${giorno}° giorno`;
+    return p.dal === oggi
+      ? 'da oggi, fino a quando riparti'
+      : `${primaDelGiorno('dal', Number(p.dal.slice(8)))}${f(p.dal, 'd MMM')} · oggi è ${primaDelGiorno('il', giorno)}${giorno}° giorno`;
   }
   const giorni = differenzaGiorni(p.dal, p.al) + 1;
   const quando =

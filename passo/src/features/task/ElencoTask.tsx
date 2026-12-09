@@ -135,8 +135,8 @@ function RigaTask({ task, area, onApri, onFine, riordinabile }: { task: Task; ar
           {area?.emoji ?? '•'}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[16px] font-medium">{task.titolo}</span>
-          <span className="block truncate text-[13.5px] text-tenue">{descrizione(task)}</span>
+          <span className="line-clamp-2 text-[16px] leading-snug font-medium break-words">{task.titolo}</span>
+          <span className="mt-0.5 block text-[13.5px] leading-snug text-tenue">{descrizione(task)}</span>
         </span>
         <Icona nome="destra" dimensione={18} className="shrink-0 text-tenue" />
       </button>

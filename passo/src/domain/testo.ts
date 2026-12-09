@@ -27,3 +27,9 @@ export function oreMinuti(min: number): string {
   const r = m % 60;
   return r === 0 ? `${h} h` : `${h} h ${r} min`;
 }
+
+/** Preposizione articolata davanti a un numero di giorno: "del 3", ma "dell'1", "dall'8", "all'11", "l'80°". */
+export function primaDelGiorno(prep: 'del' | 'dal' | 'al' | 'il', giorno: number): string {
+  if (giorno !== 1 && !ELIDE.test(String(giorno))) return `${prep} `;
+  return prep === 'il' ? "l'" : `${prep}l'`;
+}

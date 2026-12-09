@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alPerc, conArticolo, ilPerc, oreMinuti } from './testo';
+import { alPerc, conArticolo, ilPerc, oreMinuti, primaDelGiorno } from './testo';
 
 describe('italiano dei testi generati', () => {
   it('elide davanti a 8, 80–89 e 11', () => {
@@ -23,5 +23,19 @@ describe('oreMinuti', () => {
     expect(oreMinuti(45)).toBe('45 min');
     expect(oreMinuti(60)).toBe('1 h');
     expect(oreMinuti(130)).toBe('2 h 10 min');
+  });
+});
+
+describe('primaDelGiorno', () => {
+  it('elide davanti a 1, 8 e 11', () => {
+    expect(primaDelGiorno('del', 1)).toBe("dell'");
+    expect(primaDelGiorno('dal', 8)).toBe("dall'");
+    expect(primaDelGiorno('al', 11)).toBe("all'");
+    expect(primaDelGiorno('il', 8)).toBe("l'");
+  });
+  it('lascia la forma piena negli altri casi', () => {
+    expect(primaDelGiorno('del', 2)).toBe('del ');
+    expect(primaDelGiorno('dal', 18)).toBe('dal ');
+    expect(primaDelGiorno('il', 21)).toBe('il ');
   });
 });

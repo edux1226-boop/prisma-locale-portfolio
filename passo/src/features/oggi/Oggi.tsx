@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'wouter';
 import { useDati, useRepo } from '../../data/RepoProvider';
 import { aggiungiGiorni, formatoOra, giornoADate, giornoCalendario, partiOrologio } from '../../domain/giorno';
+import { adessoIso } from '../../domain/id';
 import { messaggiOggi, type Messaggio } from '../../domain/messaggi';
 import { calcolaGiorno, ordinaVoci, vociPrincipali, vociSettimana, type Voce } from '../../domain/piano';
 import { serieGlobale } from '../../domain/serie';
@@ -60,6 +61,7 @@ export function Oggi() {
   const [editor, setEditor] = useState<{ taskId?: string; bozza?: BozzaTask } | null>(null);
   const [template, setTemplate] = useState(false);
   const [fermo, setFermo] = useState(false);
+  const [sceltaEssenziali, setSceltaEssenziali] = useState(false);
   const [chiuse, setChiuse] = useState<string[]>(() => {
     try {
       return JSON.parse(localStorage.getItem(CHIAVE_CHIUSE) ?? '[]') as string[];
@@ -263,7 +265,12 @@ export function Oggi() {
                         <button
                           type="button"
                           aria-pressed={gc.minimo}
-                          onClick={() => void attivaGiornoMinimo(repo, impostazioni, oggi, !gc.minimo)}
+                          onClick={() =>
+                            // Senza essenziali in programma il giorno minimo sarebbe vuoto: prima si sceglie cosa conta.
+                            !gc.minimo && !principali.some((v) => v.task.essenziale)
+                              ? setSceltaEssenziali(true)
+                              : void attivaGiornoMinimo(repo, impostazioni, oggi, !gc.minimo)
+                          }
                           className={`flex min-h-11 items-center gap-2 rounded-full px-3.5 text-[14px] font-semibold transition-colors ${
                             gc.minimo ? 'bg-inchiostro text-fondo' : 'bg-superficie text-inchiostro active:bg-premuto'
                           }`}
@@ -418,7 +425,71 @@ export function Oggi() {
       <Foglio aperto={fermo} onChiudi={() => setFermo(false)} titolo="Oggi mi fermo">
         {fermo && <EditorPausa rapida oggi={oggi} onChiudi={() => setFermo(false)} />}
       </Foglio>
+      <SceltaEssenziali aperto={sceltaEssenziali} voci={principali} aree={mappaAree} onChiudi={() => setSceltaEssenziali(false)} />
     </div>
+  );
+}
+
+/** Giorno minimo senza essenziali: prima si sceglie cosa conta davvero oggi. */
+function SceltaEssenziali({ aperto, voci, aree, onChiudi }: { aperto: boolean; voci: Voce[]; aree: Map<string, Area>; onChiudi: () => void }) {
+  const repo = useRepo();
+  const { impostazioni, oggi } = useDati();
+  const [scelti, setScelti] = useState<string[]>([]);
+  const [eraAperto, setEraAperto] = useState(aperto);
+  if (eraAperto !== aperto) {
+    // Ogni apertura riparte da zero.
+    setEraAperto(aperto);
+    if (aperto) setScelti([]);
+  }
+  const chiudi = onChiudi;
+  const conferma = async () => {
+    const adesso = adessoIso();
+    const task = voci.filter((v) => scelti.includes(v.task.id)).map((v) => ({ ...v.task, essenziale: true, aggiornatoIl: adesso }));
+    await repo.salvaTasks(task);
+    await attivaGiornoMinimo(repo, impostazioni, oggi, true);
+    chiudi();
+  };
+  return (
+    <Foglio
+      aperto={aperto}
+      onChiudi={chiudi}
+      titolo="Scegli i tuoi essenziali"
+      azioni={
+        <Pulsante pieno icona="foglia" disabled={scelti.length === 0} onClick={() => void conferma()}>
+          Attiva il giorno minimo
+        </Pulsante>
+      }
+    >
+      <p className="text-[15px] leading-snug text-tenue">
+        Nel giorno minimo contano solo gli essenziali. Scegli le cose che non vuoi mai saltare, anche nei giorni pesanti: due o tre bastano. Restano essenziali anche nei prossimi giorni.
+      </p>
+      {voci.length === 0 ? (
+        <p className="mt-4 text-[15px]">Oggi non hai niente in programma: aggiungi un task e segnalo come essenziale.</p>
+      ) : (
+        <ul className="mt-4 space-y-2">
+          {voci.map((v) => {
+            const a = aree.get(v.areaId);
+            const on = scelti.includes(v.task.id);
+            return (
+              <li key={v.task.id} style={stileArea(a)}>
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setScelti(on ? scelti.filter((x) => x !== v.task.id) : [...scelti, v.task.id])}
+                  className={`flex min-h-13 w-full items-center gap-3 rounded-2xl border-[1.5px] px-4 py-2 text-left transition-colors ${on ? 'border-[var(--a)] bg-[var(--a-v)]' : 'border-filo bg-fondo'}`}
+                >
+                  <span className="text-[18px]" aria-hidden="true">{a?.emoji}</span>
+                  <span className="min-w-0 flex-1 text-[15.5px] leading-snug font-medium break-words">{v.task.titolo}</span>
+                  <span className={`grid size-6 shrink-0 place-items-center rounded-full border-2 ${on ? 'border-[var(--a)] bg-[var(--a)] text-[var(--su-pieno)]' : 'border-filo'}`} aria-hidden="true">
+                    {on && <Icona nome="spunta" dimensione={14} tratto={3} />}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Foglio>
   );
 }
 

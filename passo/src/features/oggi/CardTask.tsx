@@ -202,17 +202,21 @@ function Testo({
 }) {
   return (
     <span className="block min-w-0">
-      <span className={`flex items-center gap-1.5 text-[16.5px] leading-snug font-medium transition-colors ${completato ? 'text-tenue' : ''}`}>
-        <span className="truncate">{titolo}</span>
-        {essenziale && <span className="sr-only">(essenziale)</span>}
-        {daRecuperare && (
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--a-v)] px-2 py-0.5 text-[12px] font-semibold text-[var(--a-t)]">
-            <span className="size-1.5 rounded-full bg-[var(--a)]" aria-hidden="true" />
-            da riprendere
-          </span>
-        )}
+      <span className={`line-clamp-2 text-[16.5px] leading-snug font-medium break-words transition-colors ${completato ? 'text-tenue' : ''}`}>
+        {titolo}
+        {essenziale && <span className="sr-only"> (essenziale)</span>}
       </span>
-      {sotto && <span className="mt-0.5 block truncate text-[13.5px] text-tenue">{sotto}</span>}
+      {(daRecuperare || sotto) && (
+        <span className="mt-0.5 flex min-w-0 items-center gap-1.5">
+          {daRecuperare && (
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--a-v)] px-2 py-0.5 text-[12px] font-semibold text-[var(--a-t)]">
+              <span className="size-1.5 rounded-full bg-[var(--a)]" aria-hidden="true" />
+              da riprendere
+            </span>
+          )}
+          {sotto && <span className="truncate text-[13.5px] text-tenue">{sotto}</span>}
+        </span>
+      )}
     </span>
   );
 }

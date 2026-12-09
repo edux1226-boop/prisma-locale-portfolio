@@ -324,15 +324,30 @@ export function Stepper({
   );
 }
 
-export function Chip({ attivo, onClick, children, stile, etichetta }: { attivo: boolean; onClick: () => void; children: ReactNode; stile?: React.CSSProperties; etichetta?: string }) {
+export function Chip({
+  attivo,
+  onClick,
+  children,
+  stile,
+  etichetta,
+  disabled,
+}: {
+  attivo: boolean;
+  onClick: () => void;
+  children: ReactNode;
+  stile?: React.CSSProperties;
+  etichetta?: string;
+  disabled?: boolean;
+}) {
   return (
     <button
       type="button"
       aria-pressed={attivo}
       aria-label={etichetta}
       onClick={onClick}
+      disabled={disabled}
       style={stile}
-      className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border-[1.5px] px-3.5 text-[15px] font-medium transition-colors ${
+      className={`inline-flex min-h-11 max-w-full shrink-0 items-center gap-1.5 rounded-[22px] border-[1.5px] px-3.5 py-1.5 text-left text-[15px] font-medium transition-colors disabled:opacity-40 ${
         attivo ? 'border-inchiostro bg-inchiostro text-fondo' : 'border-filo bg-superficie text-inchiostro active:bg-premuto'
       }`}
     >

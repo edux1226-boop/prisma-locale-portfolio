@@ -1,7 +1,7 @@
 # Revisioni con il "revisore persona"
 
 A ogni checkpoint l'app è stata fatta revisionare da un agente istruito a ragionare come
-te (vedi `PERSONA-REVISORE.md`). Qui trovi cosa ha detto, cosa ho risposto e cosa è
+te. Il suo profilo non è più nel repository, perché conteneva dettagli personali. Qui trovi cosa ha detto, cosa ho risposto e cosa è
 stato deciso. Le decisioni sono già nel codice.
 
 ---
@@ -138,7 +138,7 @@ In più: togliere «Settimana perfetta», che spinge al perfezionismo.
 ## M5 — Curiosità, timer, Chiedi a Claude
 
 **Cosa ha detto il revisore**
-1. Il timer vive in Curiosità, ma la maggior parte dei pomodori è per la scuola o per i clienti: serve un solo menu «Per cosa?», con prima i task di oggi, e l'ultima scelta ricordata.
+1. Il timer vive in Curiosità, ma la maggior parte dei pomodori è per lo studio o per il lavoro: serve un solo menu «Per cosa?», con prima i task di oggi, e l'ultima scelta ricordata.
 2. Con il telefono sulla scrivania lo schermo si spegne e il pomodoro finisce in silenzio: serve tenere lo schermo acceso.
 3. La schermata di fine pomodoro è debole: «00:00» non dice niente, il pulsante della pausa ha l'icona ‖ (sospendi), mancano «Salta la pausa» e «Ho finito», il toast copre i pallini.
 4. Segnare «Fatto» non porta a scrivere «Cosa ho imparato», che è il premio della sezione.
@@ -158,3 +158,26 @@ Da togliere: «A mano» grande quanto il Timer.
 **Dove non ero d'accordo**
 - Il cestino delle sessioni aveva già l'Annulla nel toast: l'ho lasciato com'è.
 - Non ho scurito lo schermo durante il timer: dal web non si può regolare la luminosità.
+
+---
+
+## Revisione finale — l'app intera, come la useresti
+
+**Cosa ha detto il revisore**
+1. Il repository su GitHub è **pubblico**: dentro ci sono Passo e il documento con il profilo del revisore, pieno di dettagli personali. Va spostato in un repository privato, e cancellare il branch dal remoto pubblico è una decisione tua: niente da fare senza chiedertelo, e niente merge su `main`.
+2. Su iPhone, se apri Passo in Safari e cominci da lì, i dati restano in Safari e non passano all'app installata: la prima schermata deve dire di installarla.
+3. L'anteprima del backup non dice cosa perdi: un backup vecchio con un giorno di storico sembra uguale a uno completo. E «del 1 dicembre» va scritto «dell'1 dicembre».
+4. Il Giorno minimo senza essenziali non serve a niente: o li scegli all'inizio, o il pulsante deve farteli scegliere.
+5. In Aree «0 task attivi» sembrava un errore.
+6. Titoli tagliati: in Oggi la pillola «da riprendere» mangia il titolo; in «I tuoi task» si legge «90 min · esse…».
+7. «Serie 0 giorni» in Statistiche (già corretto nel commit precedente).
+
+**Cosa ho fatto**
+- Il profilo del revisore non è più nel repository e nelle note ho tolto i dettagli personali. Resta però nella **cronologia** di git, che è pubblica: spostare il repository o renderlo privato è una scelta che lascio a te.
+- iPhone in Safari: prima dell'onboarding c'è «Prima installala.» con i tre passi (Condividi → Aggiungi alla schermata Home → apri dall'icona). Si può comunque «Continuare in Safari».
+- Backup: tabella «Nel backup / Ora qui» con i giorni di storico in testa; in rosso quello che diminuisce, e un avviso esplicito se il backup ha meno dati di quelli sul telefono. Date con l'elisione giusta ovunque («dell'1», «dall'8», «all'11», «l'8° giorno»), con un test.
+- Onboarding: dopo la scelta dei task, «Quali non vuoi saltare mai?» per segnarne fino a tre come essenziali. In Oggi, «Giorno minimo» senza essenziali in programma apre «Scegli i tuoi essenziali» e solo dopo attiva il minimo.
+- Titoli su due righe, pillole e dettagli sotto, sia in Oggi sia in «I tuoi task».
+
+**Dove non ero d'accordo**
+- «0 task attivi» era giusto: nella schermata della revisione non c'erano task. Con i dati il numero è corretto.

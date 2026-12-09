@@ -6,6 +6,7 @@ import { useDati, useRepo } from '../../data/RepoProvider';
 import { validaBackup, type EsitoValidazione } from '../../domain/backup';
 import { differenzaGiorni, giornoADate, giornoLogico } from '../../domain/giorno';
 import { Interruttore, Intestazione, Pulsante } from '../../ui/base';
+import { primaDelGiorno } from '../../domain/testo';
 import { Icona } from '../../ui/Icona';
 import { mostraToast } from '../../ui/toast';
 import { esportaBackup } from './file';
@@ -15,9 +16,16 @@ const dataOra = (iso: string) => {
   return Number.isNaN(d.getTime()) ? null : format(d, "d MMMM yyyy 'alle' HH:mm", { locale: it });
 };
 
+/** "del 3 dicembre 2026 alle 21:40", ma "dell'1 dicembre…". */
+function quando(iso: string | undefined): string {
+  const testo = iso ? dataOra(iso) : null;
+  if (!iso || !testo) return 'senza data';
+  return `${primaDelGiorno('del', new Date(iso).getDate())}${testo}`;
+}
+
 export default function Backup() {
   const repo = useRepo();
-  const { impostazioni, oggi, task, log, diario } = useDati();
+  const { impostazioni, oggi, task, log, diario, argomenti, pause, frasiMie } = useDati();
   const [, naviga] = useLocation();
   const input = useRef<HTMLInputElement>(null);
   const [esito, setEsito] = useState<EsitoValidazione | null>(null);
@@ -70,16 +78,22 @@ export default function Backup() {
   };
 
   const a = esito?.ok ? esito.anteprima : null;
-  const righe = a
+  const fatti = log.filter((l) => !l.annullatoIl);
+  const righe: Array<[string, number, number]> = a
     ? [
-        ['Task', a.conteggi.task],
-        ['Completamenti', a.completamenti],
-        ['Note del diario', a.conteggi.diario],
-        ['Argomenti di Curiosità', a.conteggi.argomenti],
-        ['Pause', a.conteggi.pause],
-        ['Frasi tue', a.conteggi.frasi],
+        ['Task', a.conteggi.task, task.length],
+        ['Completamenti', a.completamenti, fatti.length],
+        ['Note del diario', a.conteggi.diario, diario.length],
+        ['Argomenti di Curiosità', a.conteggi.argomenti, argomenti.length],
+        ['Pause', a.conteggi.pause, pause.length],
+        ['Frasi tue', a.conteggi.frasi, frasiMie.length],
       ]
     : [];
+  // Il confronto che conta: quanti giorni di storico si guadagnano o si perdono.
+  const giorniBackup = esito?.ok ? new Set(esito.dati.tabelle.log.filter((l) => !l.annullatoIl).map((l) => l.giorno)).size : 0;
+  const giorniQui = new Set(fatti.map((l) => l.giorno)).size;
+  const piuPiccolo = !!a && (giorniBackup < giorniQui || a.completamenti < fatti.length);
+  const nGiorni = (n: number) => `${n} ${n === 1 ? 'giorno' : 'giorni'}`;
 
   return (
     <div className="pb-8">
@@ -148,21 +162,54 @@ export default function Backup() {
             </div>
           ) : (
             <div className="rounded-[var(--radius-gruppo)] bg-superficie p-4">
-              <p className="text-[16px] font-bold">Backup {esito.anteprima.esportatoIl && dataOra(esito.anteprima.esportatoIl) ? `del ${dataOra(esito.anteprima.esportatoIl)}` : 'senza data'}</p>
+              <p className="text-[16px] font-bold">Backup {quando(esito.anteprima.esportatoIl)}</p>
               <p className="text-[13.5px] break-all text-tenue">{nomeFile}</p>
               {a?.primoGiorno && a.ultimoGiorno && (
                 <p className="mt-2 text-[14.5px]">
-                  Storico dal {format(giornoADate(a.primoGiorno), 'd MMM yyyy', { locale: it })} al {format(giornoADate(a.ultimoGiorno), 'd MMM yyyy', { locale: it })}
+                  {a.primoGiorno === a.ultimoGiorno ? (
+                    <>Storico di un solo giorno: {format(giornoADate(a.primoGiorno), 'd MMM yyyy', { locale: it })}</>
+                  ) : (
+                    <>
+                      Storico {primaDelGiorno('dal', Number(a.primoGiorno.slice(8)))}
+                      {format(giornoADate(a.primoGiorno), 'd MMM yyyy', { locale: it })} {primaDelGiorno('al', Number(a.ultimoGiorno.slice(8)))}
+                      {format(giornoADate(a.ultimoGiorno), 'd MMM yyyy', { locale: it })}
+                    </>
+                  )}
                 </p>
               )}
-              <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[14.5px]">
-                {righe.map(([n, v]) => (
-                  <div key={n} className="flex justify-between gap-2">
-                    <dt className="text-tenue">{n}</dt>
-                    <dd className="font-semibold tabular-nums">{v}</dd>
-                  </div>
-                ))}
-              </dl>
+              <table className="mt-3 w-full text-[14.5px]">
+                <thead>
+                  <tr className="text-[13px] text-tenue">
+                    <th scope="col" className="pb-1 text-left font-normal">
+                      <span className="sr-only">Dati</span>
+                    </th>
+                    <th scope="col" className="pb-1 text-right font-semibold">Nel backup</th>
+                    <th scope="col" className="pb-1 pl-3 text-right font-semibold">Ora qui</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row" className="py-0.5 text-left font-normal text-tenue">Giorni di storico</th>
+                    <td className={`text-right font-semibold tabular-nums ${giorniBackup < giorniQui ? 'text-errore' : ''}`}>{giorniBackup}</td>
+                    <td className="pl-3 text-right tabular-nums text-tenue">{giorniQui}</td>
+                  </tr>
+                  {righe.map(([n, b, q]) => (
+                    <tr key={n}>
+                      <th scope="row" className="py-0.5 text-left font-normal text-tenue">{n}</th>
+                      <td className={`text-right font-semibold tabular-nums ${b < q ? 'text-errore' : ''}`}>{b}</td>
+                      <td className="pl-3 text-right tabular-nums text-tenue">{q}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {piuPiccolo && (
+                <p className="mt-3 flex items-start gap-2 text-[14.5px] leading-snug font-semibold text-errore">
+                  <Icona nome="info" dimensione={19} className="mt-px shrink-0" />
+                  <span>
+                    Questo backup ha meno dati di quelli che hai ora: {nGiorni(giorniBackup)} di storico, sul telefono ne hai {giorniQui}. Se lo ripristini, la differenza si perde.
+                  </span>
+                </p>
+              )}
               {esito.avvisi.map((x) => (
                 <p key={x} className="mt-3 text-[13.5px] leading-snug text-tenue">
                   {x}
