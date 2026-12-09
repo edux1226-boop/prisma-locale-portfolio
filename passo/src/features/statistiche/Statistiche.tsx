@@ -479,7 +479,7 @@ function Aree({ stat, aree }: { stat: StatPeriodo; aree: Map<string, Area> }) {
               <p className="mt-1.5 text-[13px] text-tenue">
                 {a.completati} {a.completati === 1 ? 'volta' : 'volte'}
                 {a.minuti > 0 ? ` · ${durataStimata(a.minuti)}` : ''}
-                {s && s.record > 0 ? ` · serie ${s.attuale} ${s.attuale === 1 ? 'giorno' : 'giorni'}${s.record > s.attuale ? ` (record ${s.record})` : ''}` : ''}
+                {s && s.record > 0 ? (s.attuale > 0 ? ` · serie ${s.attuale} ${s.attuale === 1 ? 'giorno' : 'giorni'}${s.record > s.attuale ? ` (record ${s.record})` : ''}` : ` · record ${s.record} di fila`) : ''}
               </p>
             </li>
           );
@@ -636,8 +636,8 @@ function UmoreEnergia({ umore, energia, giorni }: { umore: Correlazione | null; 
     return (
       <Sezione titolo="Umore ed energia">
         <p className="text-[14.5px] leading-snug text-tenue">
-          Dopo {MIN_GIORNI_CORRELAZIONE} giorni con umore ed energia segnati la sera ti dico se e come cambiano quello che riesci a fare.
-          {giorni > 0 ? ' Per ora è presto.' : ''}
+          Con almeno {MIN_GIORNI_CORRELAZIONE} giorni di umore ed energia segnati la sera, qui trovi se e come cambiano quello che riesci a fare.
+          {giorni > 0 ? ' In questo periodo sono ancora pochi: prova un periodo più lungo, o aspetta qualche sera.' : ''}
         </p>
       </Sezione>
     );
