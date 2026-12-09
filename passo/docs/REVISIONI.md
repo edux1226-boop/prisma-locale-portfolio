@@ -181,3 +181,14 @@ Da togliere: «A mano» grande quanto il Timer.
 
 **Dove non ero d'accordo**
 - «0 task attivi» era giusto: nella schermata della revisione non c'erano task. Con i dati il numero è corretto.
+
+## Fisico (scheda di sei mesi, allenamento, alimentazione)
+
+Controllato su iPhone 13 chiaro e scuro e su 320 px di larghezza.
+
+- La settimana di scarico abbassava il punto di partenza della progressione: le sedute di scarico ora sono marcate e non contano come riferimento, nei grafici e nei record.
+- I chili della prima serie non passavano alle serie successive, e si poteva spuntare una serie senza peso: corretti entrambi.
+- Con tocchi molto rapidi una modifica poteva partire da uno stato vecchio della seduta: ogni modifica ora parte dall'ultimo stato salvato.
+- La barra del recupero copriva l'ultima serie; la barra del piano non aveva legenda; «g» sulle schede dei cibi era ambiguo (ora «g prot.»).
+- Con sei schede la barra in basso sforava a 320 px: le icone ora si stringono e le etichette scendono a 10 px solo sotto i 360 px.
+- Testi controllati per restare neutri rispetto al genere («appena ti alzi», «Poco movimento»).

@@ -52,3 +52,50 @@ test('crea un task, completalo, ritrovalo in Storico e Statistiche', async ({ pa
 
   expect(errori, errori.join('\n')).toEqual([]);
 });
+
+/** Il giro della palestra: crea la scheda, fai una seduta, ritrovala con i pesi pronti per la prossima. */
+test('crea la scheda, chiudi una seduta, ritrovala con i progressi', async ({ page }) => {
+  const errori: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error' || m.type() === 'warning') errori.push(m.text());
+  });
+  page.on('pageerror', (e) => errori.push(e.message));
+
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Avanti' }).click();
+  await page.getByRole('button', { name: 'Avanti' }).click();
+  await page.getByRole('button', { name: /^Comincia/ }).click();
+
+  await page.getByRole('navigation').getByText('Fisico').click();
+  await page.getByRole('button', { name: 'Crea la scheda' }).click();
+  await expect(page.getByText(/Settimana 1 di 26|Si comincia/)).toBeVisible();
+
+  await page.getByRole('button', { name: /Inizia la seduta A|Allenati lo stesso/ }).click();
+  await expect(page.getByRole('heading', { name: 'Seduta A' })).toBeVisible();
+
+  // Il peso della prima serie passa alle altre; spunta le tre serie dello squat.
+  const squat = page.getByRole('region', { name: 'Squat con bilanciere' });
+  await squat.getByRole('textbox', { name: 'Serie 1, chili' }).fill('60');
+  await expect(squat.getByRole('textbox', { name: 'Serie 3, chili' })).toHaveValue('60');
+  for (const n of [1, 2, 3]) await squat.getByRole('button', { name: `Serie ${n} fatta` }).click();
+  await expect(page.getByRole('timer')).toContainText('Recupero');
+
+  // Dopo un ricaricamento la seduta è ancora lì (si lascia a IndexedDB il tempo di scrivere).
+  await expect(squat.getByRole('button', { name: 'Serie 3 fatta' })).toHaveAttribute('aria-pressed', 'true');
+  await page.waitForTimeout(300);
+  await page.reload();
+  await expect(page.getByRole('region', { name: 'Squat con bilanciere' }).getByRole('button', { name: 'Serie 3 fatta' })).toHaveAttribute('aria-pressed', 'true');
+
+  await page.getByRole('button', { name: 'Finisci la seduta' }).click();
+  await page.getByRole('button', { name: 'Finisci', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Seduta chiusa' })).toBeVisible();
+  await page.getByRole('button', { name: 'Fatto', exact: true }).click();
+
+  // La prossima è la B, e lo squat ha già il suo punto nei progressi.
+  await expect(page.getByText('Ultime sedute')).toBeVisible();
+  await expect(page.getByText('Prossima: Seduta B · Stacco e tirate')).toBeVisible();
+  await page.getByText('Progressi', { exact: true }).click();
+  await expect(page.getByText('Squat con bilanciere')).toBeVisible();
+
+  expect(errori, errori.join('\n')).toEqual([]);
+});

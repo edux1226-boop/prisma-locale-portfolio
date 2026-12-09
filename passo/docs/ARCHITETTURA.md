@@ -132,7 +132,15 @@ frasi:         id
 frasiPreferite:fraseId
 traguardi:     id
 impostazioni:  id
+// versione 2 (Fisico)
+schede:        id
+allenamenti:   id, giorno, schedaId
+alimentazione: giorno
+corpo:         giorno
 ```
+La versione 2 aggiunge solo tabelle: un backup della versione 1 resta valido e si apre
+con le tabelle fisiche vuote. Il profilo fisico (età, altezza, peso, attività) sta in
+`impostazioni.fisico` e non esce mai dal dispositivo, se non dentro un backup.
 Le migrazioni future sono `db.version(n).stores(...).upgrade(...)`: ogni versione resta
 nel codice, così un backup di oggi si apre anche tra due anni (il file di backup porta il
 numero di versione e viene migrato all'import).
@@ -207,7 +215,7 @@ passo/
 
 ## 6. Schermate
 
-Tab bar in basso: **Oggi · Storico · Statistiche · Curiosità · Altro**
+Tab bar in basso: **Oggi · Storico · Statistiche · Curiosità · Fisico · Altro**
 
 1. **Oggi** — saluto, data, frase del giorno, anello %, banner contestuali (mai saltare
    due volte, riepilogo del mese, backup, giornata storta), task per area comprimibili,
@@ -223,9 +231,13 @@ Tab bar in basso: **Oggi · Storico · Statistiche · Curiosità · Altro**
    umore/energia, serie e record, riepilogo del mese e dell'anno.
 5. **Curiosità** — argomenti per stato, dettaglio argomento, timer Pomodoro,
    "Chiedi a Claude", archivio "Cosa ho imparato".
-6. **Altro** — Traguardi, Frasi, Pianifica, Impostazioni (tema, giorno, aree,
+6. **Fisico** — Allenamento (piano di 26 settimane, prossima seduta con i pesi suggeriti,
+   seduta in corso con recupero e tecnica, scheda completa, progressi per esercizio) e
+   Alimentazione (fase, proteine, acqua, verdure, calorie facoltative, pesate e andamento,
+   profilo). Logica pura in `src/domain/fisico/`.
+7. **Altro** — Traguardi, Frasi, Pianifica, Impostazioni (tema, giorno, aree,
    promemoria, backup, CSV, demo, reset).
-7. **Onboarding** — 3 schermate: cos'è, come funziona il giorno (fine alle 04:00),
+8. **Onboarding** — 3 schermate: cos'è, come funziona il giorno (fine alle 04:00),
    crea i primi task.
 
 ## 7. Promemoria: cosa si può fare davvero

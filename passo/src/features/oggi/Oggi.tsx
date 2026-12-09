@@ -24,6 +24,7 @@ import { descriviPausa } from '../altro/Pause';
 import { Foglio } from '../../ui/Foglio';
 import { CardRiepilogo } from '../statistiche/CardRiepilogo';
 import { EditorTask, type BozzaTask } from '../task/EditorTask';
+import { CardFisicoOggi } from '../fisico/CardOggi';
 import { CardTask } from './CardTask';
 import { FoglioAzioni } from './FoglioAzioni';
 import { FraseGiorno } from './FraseGiorno';
@@ -311,6 +312,7 @@ export function Oggi() {
 
           <div className="mt-4 space-y-3 px-4">
             <Messaggi lista={inCima} onChiudi={chiudiMessaggio} onBackup={() => naviga('/altro/backup')} />
+            {vista === 'oggi' && <CardFisicoOggi />}
             {vista === 'oggi' && impostazioni.mostraFrase && <FraseGiorno />}
           </div>
 

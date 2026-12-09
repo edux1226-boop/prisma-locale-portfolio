@@ -85,6 +85,18 @@ export class DexieRepository implements Repository {
   traguardi() {
     return this.db.traguardi.toArray();
   }
+  schede() {
+    return this.db.schede.toArray();
+  }
+  allenamenti(da?: GiornoKey, a?: GiornoKey) {
+    return tra(this.db.allenamenti, 'giorno', da, a);
+  }
+  alimentazione(da?: GiornoKey, a?: GiornoKey) {
+    return tra(this.db.alimentazione, 'giorno', da, a);
+  }
+  corpo() {
+    return this.db.corpo.orderBy('giorno').toArray();
+  }
   async contaDemo() {
     const [t, l] = await Promise.all([
       this.db.task.filter((x) => !!x.demo).count(),
@@ -201,6 +213,25 @@ export class DexieRepository implements Repository {
     return scrivi(async () => void (await this.db.traguardi.bulkPut(t)));
   }
 
+  salvaScheda(x: Parameters<Repository['salvaScheda']>[0]) {
+    return scrivi(async () => void (await this.db.schede.put(x)));
+  }
+  salvaAllenamento(x: Parameters<Repository['salvaAllenamento']>[0]) {
+    return scrivi(async () => void (await this.db.allenamenti.put(x)));
+  }
+  eliminaAllenamento(id: string) {
+    return scrivi(() => this.db.allenamenti.delete(id));
+  }
+  salvaAlimentazione(x: Parameters<Repository['salvaAlimentazione']>[0]) {
+    return scrivi(async () => void (await this.db.alimentazione.put(x)));
+  }
+  salvaCorpo(x: Parameters<Repository['salvaCorpo']>[0]) {
+    return scrivi(async () => void (await this.db.corpo.put(x)));
+  }
+  eliminaCorpo(giorno: GiornoKey) {
+    return scrivi(() => this.db.corpo.delete(giorno));
+  }
+
   /* --------------------------- backup e demo --------------------------- */
 
   private tab(n: keyof Tabelle): Table<unknown, string> {
@@ -255,7 +286,8 @@ export class DexieRepository implements Repository {
   eliminaDemo() {
     return scrivi(async () => {
       const db = this.db;
-      await db.transaction('rw', [db.task, db.log, db.eccezioni, db.pause, db.diario, db.argomenti, db.sessioni, db.traguardi, db.template], async () => {
+      const tabelle = [db.task, db.log, db.eccezioni, db.pause, db.diario, db.argomenti, db.sessioni, db.traguardi, db.template, db.schede, db.allenamenti, db.alimentazione, db.corpo];
+      await db.transaction('rw', tabelle, async () => {
         await db.task.filter((x) => !!x.demo).delete();
         await db.log.filter((x) => !!x.demo).delete();
         await db.eccezioni.filter((x) => !!x.demo).delete();
@@ -265,6 +297,10 @@ export class DexieRepository implements Repository {
         await db.sessioni.filter((x) => !!x.demo).delete();
         await db.traguardi.filter((x) => !!x.demo).delete();
         await db.template.filter((x) => !!x.demo).delete();
+        await db.schede.filter((x) => !!x.demo).delete();
+        await db.allenamenti.filter((x) => !!x.demo).delete();
+        await db.alimentazione.filter((x) => !!x.demo).delete();
+        await db.corpo.filter((x) => !!x.demo).delete();
       });
     });
   }

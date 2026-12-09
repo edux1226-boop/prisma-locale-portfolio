@@ -19,6 +19,7 @@ import { Interruttore, Intestazione, Pulsante } from '../../ui/base';
 import { vibra } from '../../ui/feedback';
 import { mostraToast } from '../../ui/toast';
 import { preparaSuono } from '../../ui/suono';
+import { useSchermoAcceso } from '../../ui/schermo';
 import { registraLavoro } from './registraTimer';
 import { NOMI_FASE } from './SentinellaTimer';
 import { leggiTimer, scriviTimer, useTimer } from './timerStore';
@@ -47,37 +48,6 @@ function scriviLocale(k: string, v: string) {
   } catch {
     /* non essenziale */
   }
-}
-
-type Sentinella = { release: () => Promise<void> };
-type ConWakeLock = Navigator & { wakeLock?: { request: (t: 'screen') => Promise<Sentinella> } };
-
-/** Tiene lo schermo acceso mentre il timer corre (se il browser lo permette): così il suono di fine arriva. */
-function useSchermoAcceso(attivo: boolean) {
-  useEffect(() => {
-    const wl = (navigator as ConWakeLock).wakeLock;
-    if (!attivo || !wl) return;
-    let sentinella: Sentinella | null = null;
-    let finito = false;
-    const chiedi = () => {
-      if (document.visibilityState !== 'visible') return;
-      wl.request('screen')
-        .then((s) => {
-          if (finito) void s.release();
-          else sentinella = s;
-        })
-        .catch(() => {
-          /* batteria scarica o permesso negato: si va avanti senza */
-        });
-    };
-    chiedi();
-    document.addEventListener('visibilitychange', chiedi);
-    return () => {
-      finito = true;
-      document.removeEventListener('visibilitychange', chiedi);
-      void sentinella?.release();
-    };
-  }, [attivo]);
 }
 
 export default function Timer() {

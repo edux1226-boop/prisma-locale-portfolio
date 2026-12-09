@@ -11,6 +11,7 @@ Sei aree di partenza (📚 Studio, 🧠 Curiosità, 💪 Allenamento, 🎮 Diver
 - **Storico**: calendario, dettaglio del giorno, registrazioni a posteriori (fino a 2 giorni salvano la serie), ricerca nel diario.
 - **Statistiche**: periodi con confronto, filtri per area e task, andamento, mappa dell'anno, ritmo per giorno e ora, umore ed energia, riepiloghi mensili e annuali.
 - **Motivazione**: frasi (con fonte verificabile quando hanno un autore), preferite e tue, traguardi, giorni di pausa.
+- **Fisico**: scheda di palestra di sei mesi con seduta guidata (pesi suggeriti, recupero, tecnica, scambio esercizi), progressi per esercizio; alimentazione con proteine, acqua, verdure, calorie facoltative e andamento del peso.
 - **Curiosità**: argomenti, timer Pomodoro, «Chiedi a Claude» (prepara un messaggio da incollare), «Cosa ho imparato».
 - **Impostazioni**: tema, fine giornata, inizio settimana, soglia della serie, promemoria, backup e ripristino, esportazione CSV, dati demo, cancella tutto.
 
@@ -87,7 +88,7 @@ I dati vivono solo su quel dispositivo (IndexedDB del browser). Se il telefono s
 - Su iPhone si apre il foglio di condivisione: scegli **Salva su File → iCloud Drive** (o mandalo a te per email).
 - Su Android e computer il file finisce in **Download**.
 
-Il file si chiama `passo-backup-AAAA-MM-GG-HHMM.json` e contiene tutto: task, storico, diario, argomenti, impostazioni. Se passano più di 7 giorni dall'ultimo, Oggi te lo ricorda.
+Il file si chiama `passo-backup-AAAA-MM-GG-HHMM.json` e contiene tutto: task, storico, diario, argomenti, scheda, sedute, pasti, pesate, impostazioni. Se passano più di 7 giorni dall'ultimo, Oggi te lo ricorda.
 
 **Ripristinare** (anche su un telefono nuovo): **Altro → Backup e ripristino → Scegli il file di backup**.
 1. Passo controlla il file e mostra cosa contiene (data, task, completamenti, note, periodo).
@@ -95,6 +96,32 @@ Il file si chiama `passo-backup-AAAA-MM-GG-HHMM.json` e contiene tutto: task, st
 3. Confermando, i dati del telefono vengono **sostituiti** da quelli del backup. Prima, se vuoi (attivo di default), Passo salva una copia di quello che c'è adesso.
 
 Per analizzare i dati altrove: **Impostazioni → Esporta il registro in CSV** (separatore `;`, apribile con Excel e Numbers).
+
+## Fisico: la scheda di sei mesi
+
+**Fisico → Crea la scheda** prepara un piano di 26 settimane per arrivare all'estate: tre sedute a settimana in palestra (i giorni si scelgono e si cambiano quando vuoi), a rotazione.
+
+| Seduta | Principali | Complementari |
+|---|---|---|
+| A · Squat e spinta | squat, panca piana | rematore con manubrio, lento con manubri, leg curl, alzate laterali, crunch ai cavi |
+| B · Stacco e tirate | stacco rumeno, lat machine | panca inclinata con manubri, leg press, face pull, curl con manubri, pushdown |
+| C · Spalle, schiena e gambe | lento avanti, rematore con bilanciere | affondi bulgari, hip thrust, croci ai cavi, alzate laterali, curl a martello |
+
+| Settimane | Blocco | Principali | Alimentazione |
+|---|---|---|---|
+| 1–5 | Base | 3 × 8–10, 2 ripetizioni in tasca | massa pulita (+250 kcal) |
+| 6 | Scarico | 2 serie, pesi al 90% | massa pulita |
+| 7–11 | Ipertrofia | 4 × 6–8 | massa pulita |
+| 12 | Scarico | | massa pulita |
+| 13–17 | Forza | 4 × 4–6 | definizione (−400 kcal) |
+| 18 | Scarico | | definizione |
+| 19–24 | Definizione | 3 × 6–8, 1 in tasca | definizione |
+| 25–26 | Rifinitura | 3 × 6–8 | mantenimento |
+
+- **Doppia progressione**: quando chiudi tutte le serie al massimo delle ripetizioni, la volta dopo il peso sale; altrimenti si cercano più ripetizioni con lo stesso peso. Al cambio di blocco il peso si ricalcola dal massimale stimato; le settimane di scarico non abbassano il punto di partenza.
+- **Calorie e proteine** si calcolano dal **Profilo** (età, altezza, peso, quanto ti muovi) con la formula di Mifflin-St Jeor. Il peso medio di ogni settimana dice se correggere di ±150 kcal. Sotto i 18 anni il deficit non supera le 300 kcal. Sono stime, non un consiglio medico.
+- Il task «Allenamento» di Oggi segue i giorni della scheda e si spunta da solo quando chiudi una seduta.
+- Peso, misure e pasti restano sul telefono come il resto, e finiscono nel backup.
 
 ## Promemoria: cosa si può e cosa no
 
@@ -105,13 +132,13 @@ Una web app non può mandare notifiche a orari fissi ad app chiusa in modo affid
 ```
 passo/
   src/
-    domain/     logica pura e testata: giorni, ricorrenze, serie, statistiche, traguardi, timer, prompt
+    domain/     logica pura e testata: giorni, ricorrenze, serie, statistiche, traguardi, timer, prompt, fisico
     data/       repository (interfaccia) e implementazione Dexie/IndexedDB con schema versionato
-    features/   schermate: oggi, storico, statistiche, curiosita, altro, task, onboarding
+    features/   schermate: oggi, storico, statistiche, fisico, curiosita, altro, task, onboarding
     ui/         componenti di base, fogli, toast, icone, colori
   e2e/          test end-to-end
   scripts/      generazione di icone e schermate di avvio
-  docs/         architettura, persona del revisore, revisioni a ogni milestone
+  docs/         architettura e revisioni a ogni milestone
 ```
 
 Dettagli tecnici in [`docs/ARCHITETTURA.md`](docs/ARCHITETTURA.md); le revisioni fatte a ogni milestone in [`docs/REVISIONI.md`](docs/REVISIONI.md).

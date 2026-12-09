@@ -8,7 +8,7 @@ import { aggiungiGiorni, differenzaGiorni, giornoSettimana, parseGiorno, type Gi
 import { calcolaGiorno, creaIndice, type OpzioniCalcolo } from './piano';
 import type { Argomento, DiarioGiorno, Eccezione, Log, Pausa, Revisione, SessioneStudio, Task } from './tipi';
 
-function prng(seme: number) {
+export function prng(seme: number) {
   let s = seme >>> 0;
   return () => {
     s = (s + 0x6d2b79f5) >>> 0;

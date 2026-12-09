@@ -2,6 +2,7 @@
  * Formato del backup JSON e sua validazione. Il file porta la versione dello schema:
  * un backup di oggi si potrà importare anche tra anni, passando per `migraBackup`.
  */
+import type { Allenamento, GiornoAlimentazione, MisuraCorpo, Scheda } from './fisico/tipi';
 import { isGiornoKey } from './giorno';
 import type {
   Area,
@@ -35,6 +36,10 @@ export interface Tabelle {
   frasiPreferite: FrasePreferita[];
   traguardi: TraguardoSbloccato[];
   impostazioni: Impostazioni[];
+  schede: Scheda[];
+  allenamenti: Allenamento[];
+  alimentazione: GiornoAlimentazione[];
+  corpo: MisuraCorpo[];
 }
 
 export const NOMI_TABELLE: Array<keyof Tabelle> = [
@@ -51,6 +56,10 @@ export const NOMI_TABELLE: Array<keyof Tabelle> = [
   'frasiPreferite',
   'traguardi',
   'impostazioni',
+  'schede',
+  'allenamenti',
+  'alimentazione',
+  'corpo',
 ];
 
 export interface BackupDati {
@@ -135,6 +144,18 @@ export function validaBackup(testo: string): EsitoValidazione {
   }
   for (const a of tabelle.aree) {
     if (!isObj(a) || !isStr(a.id) || !isStr(a.nome)) return { ok: false, errore: 'Un\'area nel backup è incompleta.' };
+  }
+  for (const x of tabelle.schede) {
+    if (!isObj(x) || !isStr(x.id) || !isGiornoKey(x.inizio) || !Array.isArray(x.sedute)) return { ok: false, errore: 'Una scheda di allenamento nel backup è incompleta.' };
+  }
+  for (const x of tabelle.allenamenti) {
+    if (!isObj(x) || !isStr(x.id) || !isGiornoKey(x.giorno) || !Array.isArray(x.esercizi)) return { ok: false, errore: 'Un allenamento nel backup è incompleto.' };
+  }
+  for (const x of tabelle.alimentazione) {
+    if (!isObj(x) || !isGiornoKey(x.giorno) || !Array.isArray(x.voci)) return { ok: false, errore: 'Un giorno di alimentazione nel backup è incompleto.' };
+  }
+  for (const x of tabelle.corpo) {
+    if (!isObj(x) || !isGiornoKey(x.giorno)) return { ok: false, errore: 'Una pesata nel backup è incompleta.' };
   }
   const idTask = new Set(tabelle.task.map((t) => t.id));
   const orfani = tabelle.log.filter((l) => !idTask.has(l.taskId)).length;

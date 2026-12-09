@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { validaBackup } from '../../domain/backup';
 import { generaDemo } from '../../domain/demo';
 import { OPZ } from '../../domain/test/fabbrica';
+import Dexie from 'dexie';
+import { creaScheda } from '../../domain/fisico/scheda';
 import { DexieRepository } from './DexieRepository';
 
 let n = 0;
@@ -86,6 +88,58 @@ describe('repository Dexie', () => {
     expect(await r.task()).toHaveLength(0);
     expect(await r.aree()).toHaveLength(6);
     expect((await r.impostazioni()).onboardingFatto).toBe(false);
+  });
+});
+
+describe('allenamento e alimentazione', () => {
+  it('salva scheda, sedute, giorni di alimentazione e pesate; il backup li porta con sé', async () => {
+    const r = await nuovoRepo();
+    const sc = creaScheda({ inizio: '2026-12-09' });
+    await r.salvaScheda(sc);
+    await r.salvaAllenamento({
+      id: 'a1', giorno: '2026-12-09', schedaId: sc.id, sedutaId: sc.sedute[0]!.id, settimana: 1,
+      iniziatoIl: '2026-12-09T17:00:00Z', finitoIl: '2026-12-09T18:00:00Z',
+      esercizi: [{ id: 'e', chiave: 'squat', serie: [{ kg: 60, rip: 10, fatta: true }] }],
+      creatoIl: '', aggiornatoIl: '',
+    });
+    await r.salvaAlimentazione({ giorno: '2026-12-09', voci: [{ id: 'v', nome: 'Uova', proteine: 13, kcal: 145, ora: '' }], acqua: 4, verdure: 2, aggiornatoIl: '' });
+    await r.salvaCorpo({ giorno: '2026-12-09', pesoKg: 70.4, aggiornatoIl: '' });
+    expect(await r.allenamenti('2026-12-01', '2026-12-31')).toHaveLength(1);
+    expect((await r.alimentazione('2026-12-09', '2026-12-09'))[0]!.acqua).toBe(4);
+
+    const backup = await r.esporta();
+    expect(backup.schema).toBe(2);
+    const e = validaBackup(JSON.stringify(backup));
+    expect(e.ok).toBe(true);
+    const r2 = await nuovoRepo();
+    if (e.ok) await r2.importa(e.dati);
+    expect(await r2.schede()).toHaveLength(1);
+    expect(await r2.allenamenti()).toHaveLength(1);
+    expect((await r2.corpo())[0]!.pesoKg).toBe(70.4);
+    await r2.eliminaCorpo('2026-12-09');
+    expect(await r2.corpo()).toHaveLength(0);
+  });
+
+  it('un database della versione 1 si apre con le tabelle nuove e i dati di prima', async () => {
+    const nome = `test-v1-${++n}`;
+    const v1 = new Dexie(nome);
+    v1.version(1).stores({
+      aree: 'id, ordine', task: 'id, areaId, ordine', log: 'id, giorno, taskId, [taskId+giorno], timestamp',
+      eccezioni: 'id, giorno, taskId, [taskId+giorno]', pause: 'id, dal, al', template: 'id, ordine', diario: 'giorno',
+      argomenti: 'id, stato, ordine', sessioni: 'id, argomentoId, giorno', frasi: 'id', frasiPreferite: 'fraseId', traguardi: 'id', impostazioni: 'id',
+    });
+    await v1.open();
+    await v1.table('log').add({ id: 'l1', taskId: 't', giorno: '2026-12-01', quantita: 1, timestamp: '', aPosteriori: false });
+    v1.close();
+    const r = new DexieRepository(nome);
+    await r.apri();
+    expect(await r.log()).toHaveLength(1);
+    expect(await r.schede()).toEqual([]);
+  });
+
+  it('un backup vecchio senza le tabelle nuove resta valido; una seduta rotta no', () => {
+    expect(validaBackup('{"app":"passo","formato":1,"schema":1,"tabelle":{"task":[]}}').ok).toBe(true);
+    expect(validaBackup('{"app":"passo","formato":1,"tabelle":{"allenamenti":[{"id":"x"}]}}').ok).toBe(false);
   });
 });
 

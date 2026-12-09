@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useLocation } from 'wouter';
 import { useDati, useRepo } from '../../data/RepoProvider';
 import { generaDemo } from '../../domain/demo';
+import { generaDemoFisico } from '../../domain/fisico/demo';
 import { csvLog, icsPromemoria } from '../../domain/esporta';
 import { formatoOra } from '../../domain/giorno';
 import type { Impostazioni as Imp, Promemoria, Tema } from '../../domain/tipi';
@@ -58,6 +59,17 @@ export default function Impostazioni() {
       // Il diario vero non si tocca: la demo riempie solo i giorni senza nota.
       const giorniVeri = new Set(dati.diario.map((d) => d.giorno));
       demo.diario = demo.diario?.filter((d) => !giorniVeri.has(d.giorno));
+      // Allenamento e alimentazione demo solo se non hai già una scheda vera, e mai sopra i tuoi giorni.
+      const [schede, cibo, pesate] = await Promise.all([repo.schede(), repo.alimentazione(), repo.corpo()]);
+      if (!schede.some((s) => s.attiva && !s.demo)) {
+        const f = generaDemoFisico(oggi);
+        const giorniCibo = new Set(cibo.filter((g) => !g.demo).map((g) => g.giorno));
+        const giorniPeso = new Set(pesate.filter((g) => !g.demo).map((g) => g.giorno));
+        demo.schede = f.schede;
+        demo.allenamenti = f.allenamenti;
+        demo.alimentazione = f.alimentazione.filter((g) => !giorniCibo.has(g.giorno));
+        demo.corpo = f.corpo.filter((g) => !giorniPeso.has(g.giorno));
+      }
       await repo.inserisciDemo(demo);
       mostraToast({ testo: '90 giorni di dati demo pronti. I traguardi che sblocchi così sono di prova.', durata: 4200 });
     } finally {

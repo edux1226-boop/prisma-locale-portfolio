@@ -1,4 +1,5 @@
 import type { GiornoKey, GiornoSettimana } from './giorno';
+import type { ProfiloFisico } from './fisico/tipi';
 
 export type { GiornoKey, GiornoSettimana };
 
@@ -252,6 +253,8 @@ export interface Impostazioni {
   bannerChiusi: string[];
   fraseCambiata?: { giorno: GiornoKey; indice: number };
   persistenzaChiesta?: boolean;
+  /** Profilo per calorie e proteine: resta solo sul telefono. */
+  fisico?: ProfiloFisico;
   aggiornatoIl: string;
 }
 

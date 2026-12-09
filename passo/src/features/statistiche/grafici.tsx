@@ -53,7 +53,7 @@ export function TabellaDati({ titolo, colonne, righe }: { titolo: string; colonn
   );
 }
 
-function Fumetto({ x, larghezza, children }: { x: number; larghezza: number; children: ReactNode }) {
+export function Fumetto({ x, larghezza, children }: { x: number; larghezza: number; children: ReactNode }) {
   const W = 168;
   const left = Math.max(0, Math.min(larghezza - W, x - W / 2));
   return (
@@ -69,7 +69,7 @@ function Fumetto({ x, larghezza, children }: { x: number; larghezza: number; chi
 }
 
 /** Indice selezionato da puntatore e frecce; si azzera uscendo. */
-function useSelezione(n: number, xDi: (i: number) => number, indiceDaX: (x: number) => number) {
+export function useSelezione(n: number, xDi: (i: number) => number, indiceDaX: (x: number) => number) {
   const [sel, setSel] = useState<number | null>(null);
   const daEvento = (e: React.PointerEvent<SVGElement>) => {
     const r = e.currentTarget.getBoundingClientRect();

@@ -2,7 +2,7 @@ import { format } from 'date-fns';
 import { it } from 'date-fns/locale/it';
 import { useRef, useState } from 'react';
 import { useLocation } from 'wouter';
-import { useDati, useRepo } from '../../data/RepoProvider';
+import { useDati, useOsserva, useRepo } from '../../data/RepoProvider';
 import { validaBackup, type EsitoValidazione } from '../../domain/backup';
 import { differenzaGiorni, giornoADate, giornoLogico } from '../../domain/giorno';
 import { Interruttore, Intestazione, Pulsante } from '../../ui/base';
@@ -32,6 +32,7 @@ export default function Backup() {
   const [nomeFile, setNomeFile] = useState('');
   const [copiaPrima, setCopiaPrima] = useState(true);
   const [lavoro, setLavoro] = useState(false);
+  const conteggiFisico = useOsserva(async (r) => ({ allenamenti: (await r.allenamenti()).length, corpo: (await r.corpo()).length }), []);
 
   const ultimo = impostazioni.ultimoBackup;
   const giorni = ultimo ? Math.max(0, differenzaGiorni(giornoLogico(new Date(ultimo), impostazioni), oggi)) : null;
@@ -87,6 +88,8 @@ export default function Backup() {
         ['Argomenti di Curiosità', a.conteggi.argomenti, argomenti.length],
         ['Pause', a.conteggi.pause, pause.length],
         ['Frasi tue', a.conteggi.frasi, frasiMie.length],
+        ['Sedute in palestra', a.conteggi.allenamenti ?? 0, conteggiFisico?.allenamenti ?? 0],
+        ['Pesate', a.conteggi.corpo ?? 0, conteggiFisico?.corpo ?? 0],
       ]
     : [];
   // Il confronto che conta: quanti giorni di storico si guadagnano o si perdono.

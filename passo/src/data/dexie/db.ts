@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie';
+import type { Allenamento, GiornoAlimentazione, MisuraCorpo, Scheda } from '../../domain/fisico/tipi';
 import type {
   Area, Argomento, DiarioGiorno, Eccezione, FraseMia, FrasePreferita, Impostazioni, Log, Pausa,
   SessioneStudio, Task, Template, TraguardoSbloccato,
@@ -9,7 +10,7 @@ import type {
  * Per cambiare lo schema si aggiunge `this.version(n + 1).stores({...}).upgrade(...)`:
  * Dexie porta i dati vecchi alla versione nuova all'apertura.
  */
-export const VERSIONE_SCHEMA = 1;
+export const VERSIONE_SCHEMA = 2;
 
 export class PassoDB extends Dexie {
   aree!: Table<Area, string>;
@@ -25,6 +26,10 @@ export class PassoDB extends Dexie {
   frasiPreferite!: Table<FrasePreferita, string>;
   traguardi!: Table<TraguardoSbloccato, string>;
   impostazioni!: Table<Impostazioni, string>;
+  schede!: Table<Scheda, string>;
+  allenamenti!: Table<Allenamento, string>;
+  alimentazione!: Table<GiornoAlimentazione, string>;
+  corpo!: Table<MisuraCorpo, string>;
 
   constructor(nome = 'passo') {
     super(nome);
@@ -42,6 +47,13 @@ export class PassoDB extends Dexie {
       frasiPreferite: 'fraseId',
       traguardi: 'id',
       impostazioni: 'id',
+    });
+    // v2: allenamento e alimentazione. Tabelle nuove, nessun dato da spostare.
+    this.version(2).stores({
+      schede: 'id',
+      allenamenti: 'id, giorno, schedaId',
+      alimentazione: 'giorno',
+      corpo: 'giorno',
     });
   }
 }

@@ -18,12 +18,14 @@ const Storico = lazy(() => import('../features/storico/Storico'));
 const Statistiche = lazy(() => import('../features/statistiche/Statistiche'));
 const Curiosita = lazy(() => import('../features/curiosita/Curiosita'));
 const Altro = lazy(() => import('../features/altro/Altro'));
+const Fisico = lazy(() => import('../features/fisico/Fisico'));
 
 const TAB: Array<{ href: string; nome: string; icona: NomeIcona }> = [
   { href: '/', nome: 'Oggi', icona: 'oggi' },
   { href: '/storico', nome: 'Storico', icona: 'storico' },
   { href: '/statistiche', nome: 'Statistiche', icona: 'statistiche' },
   { href: '/curiosita', nome: 'Curiosità', icona: 'curiosita' },
+  { href: '/fisico', nome: 'Fisico', icona: 'manubrio' },
   { href: '/altro', nome: 'Altro', icona: 'altro' },
 ];
 
@@ -40,7 +42,7 @@ function TabBar() {
         {TAB.map((t) => {
           const on = attiva(t.href);
           return (
-            <li key={t.href} className="flex-1">
+            <li key={t.href} className="min-w-0 flex-1">
               <a
                 href={t.href}
                 onClick={(e) => {
@@ -49,9 +51,9 @@ function TabBar() {
                   else naviga(t.href);
                 }}
                 aria-current={on ? 'page' : undefined}
-                className={`flex h-full flex-col items-center justify-center gap-0.5 text-[11.5px] font-semibold transition-colors ${on ? 'text-inchiostro' : 'text-tenue'}`}
+                className={`flex h-full flex-col items-center justify-center gap-0.5 text-[11.5px] font-semibold max-[359px]:text-[10px] max-[359px]:tracking-tight transition-colors ${on ? 'text-inchiostro' : 'text-tenue'}`}
               >
-                <span className={`grid h-8 w-14 place-items-center rounded-full transition-colors duration-200 ${on ? 'bg-superficie-2' : ''}`}>
+                <span className={`grid h-8 w-full max-w-14 place-items-center rounded-full transition-colors duration-200 ${on ? 'bg-superficie-2' : ''}`}>
                   <Icona nome={t.icona} dimensione={23} tratto={on ? 2.1 : 1.8} />
                 </span>
                 {t.nome}
@@ -170,6 +172,11 @@ export function App() {
           <Route path="/curiosita/*?">
             <Pagina>
               <Curiosita />
+            </Pagina>
+          </Route>
+          <Route path="/fisico/*?">
+            <Pagina>
+              <Fisico />
             </Pagina>
           </Route>
           <Route path="/altro/*?">

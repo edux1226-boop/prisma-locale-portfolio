@@ -5,6 +5,7 @@
  */
 import type { GiornoKey } from '../domain/giorno';
 import type { BackupDati } from '../domain/backup';
+import type { Allenamento, GiornoAlimentazione, MisuraCorpo, Scheda } from '../domain/fisico/tipi';
 import type {
   Area,
   Argomento,
@@ -45,6 +46,10 @@ export interface Lettura {
   frasiMie(): Promise<FraseMia[]>;
   frasiPreferite(): Promise<FrasePreferita[]>;
   traguardi(): Promise<TraguardoSbloccato[]>;
+  schede(): Promise<Scheda[]>;
+  allenamenti(da?: GiornoKey, a?: GiornoKey): Promise<Allenamento[]>;
+  alimentazione(da?: GiornoKey, a?: GiornoKey): Promise<GiornoAlimentazione[]>;
+  corpo(): Promise<MisuraCorpo[]>;
   contaDemo(): Promise<number>;
 }
 
@@ -86,6 +91,13 @@ export interface Repository extends Lettura {
   impostaPreferita(fraseId: string, preferita: boolean): Promise<void>;
 
   sbloccaTraguardi(t: TraguardoSbloccato[]): Promise<void>;
+
+  salvaScheda(s: Scheda): Promise<void>;
+  salvaAllenamento(a: Allenamento): Promise<void>;
+  eliminaAllenamento(id: string): Promise<void>;
+  salvaAlimentazione(g: GiornoAlimentazione): Promise<void>;
+  salvaCorpo(m: MisuraCorpo): Promise<void>;
+  eliminaCorpo(giorno: GiornoKey): Promise<void>;
 
   esporta(): Promise<BackupDati>;
   /** Sostituisce TUTTI i dati con quelli del backup, in un'unica transazione. */
