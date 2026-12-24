@@ -222,9 +222,6 @@ img, iframe { max-width: 100%; }
 .footer-allergeni { margin-top: 1rem; color: var(--text); font-weight: 600; }
 .footer-dialetto { font-family: var(--font-title); font-style: italic; color: var(--gold); margin-top: 1rem; }
 
-.note-interne { margin-top: 2rem; padding: 1.5rem 0; background: #1a0f0d; border-top: 2px dashed var(--accent); text-align: left; }
-.note-interne[hidden] { display: none; }
-.note-interne h2 { font-size: 1.2rem; color: var(--accent); }
 
 /* ---------- Barra Chiama (solo mobile) ---------- */
 .call-bar {

@@ -61,11 +61,6 @@ if ('IntersectionObserver' in window) {
   sections.forEach((s) => spy.observe(s));
 }
 
-/* ---------- Note interne: si aprono con ?note=1 ---------- */
-if (new URLSearchParams(location.search).get('note') === '1') {
-  document.getElementById('note-interne').hidden = false;
-}
-
 /* ---------- Inclinazione 3D dei riquadri (solo mouse, niente con reduced-motion) ---------- */
 if (!reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
   document.querySelectorAll('.tilt').forEach((el) => {

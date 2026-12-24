@@ -9,55 +9,36 @@ branding e presenza locale per ristoranti, palestre, saloni, B&B e società spor
 
 ## L'idea
 
-Un prisma prende la luce bianca e la scompone nei colori. Prisma Locale prende un'attività
-che online sembra uguale alle altre e ne tira fuori l'identità. Il sito resta quasi
-acromatico (Notte, Calce) e lo spettro compare **solo dove nasce un'identità**: il fascio
-nell'hero, la vetrina che diventa un sito, i lavori.
+Lo schermo è una serranda. Chi arriva scrive che locale ha e come si chiama, la serranda si alza
+e dietro c'è una bozza del suo sito, con il suo nome e il suo colore. Da lì parte il messaggio
+WhatsApp, già scritto. È dichiarata come bozza: il sito vero si disegna da zero.
 
-Tre mosse firma, tutto il resto quieto:
-
-1. **Il prisma** (hero) — vetro fisico in Three.js (`MeshPhysicalMaterial` con
-   `transmission` e `dispersion`) che rifrange un fascio di luce nello spettro.
-   Segue il mouse, ruota e scivola con lo scroll.
-2. **La vetrina grigia** (Prima e dopo) — sezione pinnata: insegna, vetrina, lavagna e
-   foglio sulla porta di una pizzeria qualunque entrano nel prisma ed escono a colori,
-   ricomponendo un sito vivo. Pizzeria Bianca è un esempio inventato.
-3. **Titoli a maschera** — rivelazione riga per riga con SplitText.
+Lo spettro del marchio compare solo dove una serranda si alza (la bozza, la via dei servizi).
+Tutto il resto è Notte, Calce e un solo Arancio per le azioni.
 
 ## Stack
 
-| | |
-|---|---|
-| Build | Vite 8 (multipagina) |
-| 3D | Three.js r186, caricato solo su desktop |
-| Movimento | GSAP 3.15 (ScrollTrigger, SplitText) + Lenis |
-| Caratteri | Newsreader (display, ottica 72) e Schibsted Grotesk, self-hosted e ridotti al latino (~76 KB in tutto) |
-| Hosting | Netlify (build `npm run build`, pubblica `dist/`), modulo su Netlify Forms |
-
-Lenis è collegato al ticker di GSAP (`autoRaf: false`): un solo ciclo guida lo scroll,
-che a sua volta aggiorna ScrollTrigger.
+Vite 8 multipagina, HTML, CSS e JavaScript senza librerie sulle pagine dello studio (circa 5 kB
+di script compressi). GSAP, Lenis e Three.js restano solo per le anteprime in `anteprime/`.
 
 ## Struttura
 
-```
-.
-├── index.html                 home
-├── anteprime/                 demo riservate per potenziali clienti (noindex)
-├── privacy.html · grazie.html · 404.html
-├── src/
-│   ├── styles/                tokens.css · base.css · home.css · page.css
-│   └── js/
-│       ├── main.js            ingresso della home
-│       ├── page.js            ingresso delle pagine interne
-│       ├── core/motion.js     GSAP, ScrollTrigger, SplitText, Lenis
-│       ├── hero.js            regia dell'hero: 3D o immagine statica
-│       ├── prism/             scena Three.js e shader
-│       ├── story.js           la vetrina grigia (timeline pinnata)
-│       └── ui/                nav, intro, titoli, banco ottico, filo delle automazioni, modulo
-├── public/                    font, immagini, favicon, robots, sitemap
-├── dev/                       pagine di servizio per generare le immagini (non pubblicate)
-└── scripts/render-stills.mjs  rigenera immagini statiche, immagine social e icone
-```
+| Percorso | Cosa contiene |
+|---|---|
+| `index.html` `prezzi.html` `automazioni.html` `privacy.html` `grazie.html` `404.html` | Il sito |
+| `inizia.html` | Landing per Instagram e pubblicità, `noindex`. Varianti: `/inizia?v=ristorante`, `bar`, `palestra`, `salone`, `bb` |
+| `src/parti/` | Pezzi condivisi (testata, scena, conto, domande, modulo, chiusura), inseriti da `scripts/vite-parti.mjs` |
+| `src/styles/tokens.css` `sito.css` | Colori e stile di tutte le pagine dello studio |
+| `src/js/sito.js` | Codice sorgente dagli UTM, menu, barra fissa, modulo |
+| `src/js/scena.js` | La serranda e la bozza. Testi, figure e caratteri per tipo di locale in cima al file |
+| `src/js/via.js` `prezzi.js` | Serrande dei servizi, conto del preventivo |
+
+I prezzi stanno in `prezzi.html`, `index.html`, `inizia.html`, `src/parti/come.html` e `src/parti/domande.html`:
+se cambiano, vanno aggiornati in tutti e cinque.
+
+Non più usati dopo il rifacimento del 24/12/2026, da togliere quando il nuovo sito è approvato:
+`src/styles/{base,home,inizia,page}.css`, `src/js/{main,page,inizia,hero,story}.js`, `src/js/core/`,
+`src/js/prism/`, `src/js/ui/` tranne `form.js`, `public/assets/img/prisma-*`.
 
 ## Sviluppo
 
@@ -83,48 +64,25 @@ node scripts/render-stills.mjs           # in un altro (richiede Playwright)
 
 ## Qualità
 
-Misurato con Lighthouse 13 sulla build di produzione:
+Lighthouse sulla build di produzione, telefono simulato, 24/12/2026: home e landing 100 in prestazioni,
+accessibilità e best practice, home 100 in SEO (la landing è `noindex`). LCP 1,0 s, CLS 0, circa 110 kB in tutto.
 
-| Pagina | Performance | Accessibilità | Best practice | SEO |
-|---|---|---|---|---|
-| Home — mobile | 99 | 100 | 100 | 100 |
-| Home — desktop | 100 | 100 | 100 | 100 |
-
-Home mobile: FCP 1,4 s · LCP 2,1 s · TBT 30 ms · CLS 0.
-Lighthouse gira senza GPU, quindi il punteggio desktop non misura il costo del 3D: per quello
-la scena si regola da sola (vedi sotto).
-
-- **Mobile-first**: niente Three.js sotto i 1024 px o con puntatore touch (il chunk da
-  ~146 KB gzip non viene nemmeno scaricato).
-- **Il 3D si adatta**: misura il frame rate; se scende abbassa risoluzione e trasmissione,
-  se non basta passa all'immagine statica. Si ferma quando l'hero esce dallo schermo o la
-  scheda è nascosta.
-- **Pulizia**: `cancelAnimationFrame`, dispose di geometrie, materiali, texture, ambiente
-  PMREM e renderer, gestione di `webglcontextlost` / `webglcontextrestored`.
-- **`prefers-reduced-motion`**: niente Lenis, niente split, niente pin; il prima e il dopo
-  restano affiancati e completi.
-- **Solo `transform` e `opacity`** nelle animazioni CSS e GSAP.
-- **Avvio leggero**: tutto ciò che sta sotto la piega si prepara in `requestIdleCallback`;
-  i titoli si dividono solo quando si avvicinano allo schermo; `ScrollTrigger.refresh()`
-  una volta, dopo caratteri e immagini.
-- HTML semantico, skip link, menu mobile su `<dialog>` nativo, contrasti AA, SEO locale
-  (dati strutturati `ProfessionalService`, area servita, Open Graph).
+- La serranda segue lo scorrimento della pagina; il pulsante fa scorrere, non anima a parte.
+- `prefers-reduced-motion`, telefono girato di lato e assenza di JavaScript: serranda e bozza stanno una sotto l'altra.
+- Animazioni solo con `transform`. Il nome scritto da chi visita entra solo come testo.
 
 ## Da completare
 
 - **Partita IVA** nel footer (obbligatoria per i siti di attività in Italia).
 - **Netlify Forms**: al primo deploy attivare le notifiche email del modulo "contatti".
-- **Privacy**: il testo è aggiornato al modulo e ai caratteri self-hosted, ma va fatto
-  rivedere a un consulente.
-- **Chi c'è dietro** (sezione "Perché locale"): per ora è un segnaposto con "Foto in arrivo"
-  e due righe da scrivere. Va completato con foto e testo veri **prima di pubblicare**
-  (in `index.html` cerca `data-segnaposto`).
+- **Privacy**: aggiunta la riga sulla copia delle richieste in un foglio Google; il testo va fatto rivedere a un consulente.
+- **Foto di Edoardo** nella sezione "Siamo a Roseto" (`src/parti/chi.html`): quando c'è quella vera.
 
 ## Sicurezza
 
 `scripts/vite-csp.mjs` scrive a ogni build `dist/_headers` con la Content-Security-Policy
-di home, privacy, grazie e 404. Lo script inline in `<head>` è autorizzato per hash, che si
-ricalcola da solo se lo script cambia. Le anteprime non ricevono questa policy. Se aggiungi
+di tutte le pagine dello studio (elenco in `PAGINE`). Lo script inline in `<head>` è autorizzato per hash, che si
+ricalcola da solo se lo script cambia. Le anteprime hanno solo la policy di base di `netlify.toml`. Se aggiungi
 risorse da altri domini (font, script, iframe), vanno aggiunte nel plugin.
 
 ## Anteprime per i clienti

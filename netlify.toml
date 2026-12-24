@@ -14,7 +14,8 @@
     X-Content-Type-Options = "nosniff"
     X-Frame-Options = "SAMEORIGIN"
     Referrer-Policy = "strict-origin-when-cross-origin"
-    Permissions-Policy = "geolocation=(), microphone=(), camera=(), interest-cohort=()"
+    Permissions-Policy = "geolocation=(), microphone=(), camera=(), payment=(), usb=(), interest-cohort=()"
+    Cross-Origin-Opener-Policy = "same-origin-allow-popups"
 
 # JS e CSS hanno l'hash nel nome, font e immagini non cambiano: cache lunga.
 [[headers]]
@@ -27,6 +28,9 @@
   for = "/anteprime/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
+    # Policy di base per le anteprime: niente plugin, niente <base> altrui, niente
+    # incorniciamento da altri siti, moduli solo verso lo stesso dominio.
+    Content-Security-Policy = "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
 
 # Landing per il traffico da Instagram: fuori dall'indice finché non si decide di pubblicarla.
 [[headers]]

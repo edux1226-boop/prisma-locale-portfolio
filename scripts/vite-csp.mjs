@@ -1,5 +1,5 @@
 /* Plugin Vite: a fine build scrive dist/_headers con la Content-Security-Policy
-   delle pagine dello studio (home, privacy, grazie, inizia, 404).
+   delle pagine dello studio (home, prezzi, automazioni, privacy, grazie, inizia, 404).
 
    Lo script inline in <head> (quello che aggiunge le classi "js" e "motion")
    è autorizzato per hash SHA-256, calcolato sull'HTML finale: se lo script
@@ -7,7 +7,7 @@
    script. Gli stili inline restano ammessi perché il markup usa attributi
    style="…" (i raggi del metodo) e un <style> dentro <noscript>.
 
-   Le anteprime in /anteprime/ non ricevono questa policy: sono pagine a sé,
+   Le anteprime in /anteprime/ hanno solo la policy di base di netlify.toml: sono pagine a sé,
    alcune caricano caratteri o librerie da altri domini.
    Gli altri header di sicurezza sono in netlify.toml.
 
@@ -43,6 +43,8 @@ const PAGINE = {
   'privacy.html': ['/privacy', '/privacy.html'],
   'grazie.html': ['/grazie', '/grazie.html'],
   'inizia.html': ['/inizia', '/inizia.html'],
+  'prezzi.html': ['/prezzi', '/prezzi.html'],
+  'automazioni.html': ['/automazioni', '/automazioni.html'],
   '404.html': ['/404', '/404.html'],
 };
 

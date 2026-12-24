@@ -1,0 +1,31 @@
+<section class="contatti" id="contatti" aria-labelledby="contatti-t">
+  <div class="largo contatti__griglia">
+    <div>
+      <h2 id="contatti-t">Lasciaci il numero, ti richiamiamo noi</h2>
+      <p class="intro">Ti risponde una persona entro un giorno lavorativo. Preventivo gratuito e senza impegno.</p>
+      <ul class="recapiti">
+        <li><a href="{{wa:Ciao, ho visto Prisma Locale [web]. Ho un locale e vorrei un preventivo per il sito. Si chiama: }}" target="_blank" rel="noopener" data-wa>WhatsApp 375&nbsp;835&nbsp;0800<span class="sr"> (si apre in una nuova scheda)</span></a></li>
+        <li><a href="tel:+393758350800">Chiama 375&nbsp;835&nbsp;0800</a></li>
+        <li><a href="mailto:info@prismalocale.it">info@prismalocale.it</a></li>
+      </ul>
+    </div>
+    <form class="modulo" name="{{nome}}" method="POST" action="/grazie.html" data-netlify="true" netlify-honeypot="azienda-web" data-form {{extra}}>
+      <input type="hidden" name="form-name" value="{{nome}}">
+      <input type="hidden" name="sorgente" value="web" data-sorgente>
+      <input type="hidden" name="utm" value="" data-utm>
+      <input type="hidden" name="bozza" value="" data-m-bozza>
+      <p class="trappola" aria-hidden="true"><label>Non compilare questo campo <input name="azienda-web" tabindex="-1" autocomplete="off"></label></p>
+      <p class="campo"><label for="f-nome">Come ti chiami</label><input id="f-nome" name="nome" type="text" autocomplete="name" maxlength="80" required></p>
+      <p class="campo"><label for="f-tel">Il tuo numero, va bene anche WhatsApp</label><input id="f-tel" name="{{campotel}}" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required></p>
+      <p class="campo"><label for="f-locale">Nome del locale</label><input id="f-locale" name="{{campolocale}}" type="text" autocomplete="organization" maxlength="80" required data-m-locale></p>
+      <fieldset class="fasce"><legend>Quando ti chiamiamo? (se vuoi)</legend>
+        <label><input type="radio" name="fascia" value="mattina"><span>Mattina</span></label>
+        <label><input type="radio" name="fascia" value="15-18"><span>Dalle 15 alle 18</span></label>
+        <label><input type="radio" name="fascia" value="sera"><span>Sera</span></label>
+      </fieldset>
+      <p class="spunta"><input id="f-privacy" name="privacy" type="checkbox" value="accettata" required><label for="f-privacy">Ho letto l'<a href="/privacy.html">informativa privacy</a> e accetto che usiate i miei dati per rispondermi.</label></p>
+      <button class="tasto" type="submit">Richiamatemi</button>
+      <p class="esito" role="status" aria-live="polite" data-form-status></p>
+    </form>
+  </div>
+</section>

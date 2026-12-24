@@ -1,0 +1,63 @@
+<!-- La serranda: scorre con la pagina, o si alza con il pulsante. Dietro c'è la
+     bozza del sito, scritta con il nome e il tipo di locale inseriti qui.
+     Senza JavaScript o con movimento ridotto le due parti stanno una sotto l'altra. -->
+<section class="scena" data-scena aria-labelledby="titolo">
+  <div class="scena__fissa">
+
+    <div class="serranda" data-serranda>
+      <div class="serranda__luce" aria-hidden="true" data-luce></div>
+      <div class="serranda__scritta">
+        <h1 id="titolo" data-titolo>{{titolo}}</h1>
+        <p class="serranda__sotto">{{sotto}}</p>
+        <form class="frase" data-prova>
+          <p class="frase__riga"><label for="p-tipo">Ho</label>
+            <select id="p-tipo" name="tipo" data-p-tipo>
+              <option value="ristorante">un ristorante</option>
+              <option value="bar">un bar o un pub</option>
+              <option value="palestra">una palestra</option>
+              <option value="salone">un salone</option>
+              <option value="bb">un B&amp;B</option>
+              <option value="altro">un'altra attività</option>
+            </select></p>
+          <p class="frase__riga"><label for="p-nome">che si chiama</label>
+            <input id="p-nome" name="nome" type="text" maxlength="32" autocomplete="organization" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="scrivi il nome" data-p-nome></p>
+          <div class="frase__azioni">
+            <button class="tasto" type="submit">Alza la serranda</button>
+            <a class="testolink" href="{{wa:Ciao, ho visto Prisma Locale [web]. Ho un locale e vorrei un preventivo per il sito. Si chiama: }}" target="_blank" rel="noopener" data-wa>Scrivici su WhatsApp<span class="sr"> (si apre in una nuova scheda)</span></a>
+          </div>
+        </form>
+      </div>
+      <div class="serranda__base" aria-hidden="true"><i></i></div>
+    </div>
+
+    <div class="dietro" data-dietro data-tipo="ristorante">
+      <div class="bozza" data-bozza>
+        <div class="bozza__voci"><span data-b="v1">Il menu</span><span data-b="v2">Orari</span><span data-b="v3">Dove siamo</span></div>
+        <div class="bozza__figura" data-b="figura" aria-hidden="true"></div>
+        <p class="bozza__nome" data-b="nome">Il tuo locale</p>
+        <div class="bozza__sotto">
+          <p class="bozza__frase" data-b="frase">Qui una frase che dice com'è mangiare da te.</p>
+          <span class="bozza__azione" data-b="azione">Prenota un tavolo</span>
+        </div>
+      </div>
+      <div class="tel" aria-hidden="true" data-tel><div class="tel__schermo" data-tel-schermo></div></div>
+      <div class="striscia">
+        <p class="striscia__testo" aria-live="polite" data-striscia>Questa è una bozza fatta in un secondo. Quella vera la disegniamo da zero, dopo averti ascoltato.</p>
+        <fieldset class="tinte" data-tinte>
+          <legend class="sr">Cambia colore alla bozza</legend>
+          <label><input type="radio" name="tinta" value="rosso"><span class="sr">Rosso</span></label>
+          <label><input type="radio" name="tinta" value="arancio"><span class="sr">Arancio</span></label>
+          <label><input type="radio" name="tinta" value="giallo"><span class="sr">Giallo</span></label>
+          <label><input type="radio" name="tinta" value="verde"><span class="sr">Verde</span></label>
+          <label><input type="radio" name="tinta" value="ciano"><span class="sr">Azzurro</span></label>
+          <label><input type="radio" name="tinta" value="blu"><span class="sr">Blu</span></label>
+          <label><input type="radio" name="tinta" value="viola"><span class="sr">Viola</span></label>
+        </fieldset>
+        <div class="striscia__azioni">
+          <a class="tasto" data-wa-bozza href="{{wa:Ciao, ho provato la bozza sul vostro sito [web]. Vorrei vedere come verrebbe il sito del mio locale. Si chiama: }}" target="_blank" rel="noopener">Voglio vedere quella vera<span class="sr"> (si apre WhatsApp in una nuova scheda)</span></a>
+          <button class="testolink" type="button" data-richiudi>Cambia nome</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
