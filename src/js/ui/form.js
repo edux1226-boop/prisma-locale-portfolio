@@ -31,6 +31,9 @@ export function initForm() {
         // Il foglio ha colonne fisse: fascia oraria e bozza vanno nel messaggio.
         const copia = new URLSearchParams(dati);
         copia.set('t', String(caricata));
+        // La landing chiama i campi in un altro modo: lo script vuole questi due nomi.
+        copia.set('contatto', dati.get('contatto') ?? dati.get('telefono') ?? '');
+        copia.set('attivita', dati.get('attivita') ?? dati.get('locale') ?? '');
         copia.set('messaggio', [dati.get('fascia') && `Chiamare: ${dati.get('fascia')}`, dati.get('bozza') && `Bozza: ${dati.get('bozza')}`, `Da: ${dati.get('sorgente')}`].filter(Boolean).join('. '));
         fetch(form.dataset.endpoint, { method: 'POST', mode: 'no-cors', body: copia })
           .catch((errore) => console.warn('Copia nel foglio non riuscita:', errore));
