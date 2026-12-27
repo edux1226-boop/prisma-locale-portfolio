@@ -46,12 +46,13 @@ export const ItemInputSchema = z.object({
   options: z.array(OptionGroupSchema).max(12).default([]),
   featured: z.boolean().default(false),
   hidden: z.boolean().default(false),
+  photo_key: z.string().max(120).nullable().default(null),
   i18n: I18nSchema,
 });
 export type ItemInput = z.infer<typeof ItemInputSchema>;
 
 export type DraftItem = ItemInput & {
-  id: string; photo_key: string | null; available: boolean; needs_review: boolean; position: number;
+  id: string; available: boolean; needs_review: boolean; position: number;
 };
 export type DraftCategory = {
   id: string; name: string; description: string; hidden: boolean; position: number; i18n: I18n; items: DraftItem[];
@@ -128,6 +129,10 @@ export function checkDraft(categories: DraftCategory[], langs: string[], default
   return out;
 }
 
+/** Confronto indipendente dall'ordine delle chiavi: jsonb non lo conserva. */
+const canon = (v: unknown): string => JSON.stringify(v, (_, x) =>
+  x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x);
+
 /** Elenco leggibile delle differenze tra due pubblicazioni. */
 export function diffSnapshots(a: Snapshot | null, b: Snapshot, fmt: (c: number) => string): string[] {
   if (!a) return ['Prima pubblicazione del menù'];
@@ -140,17 +145,17 @@ export function diffSnapshots(a: Snapshot | null, b: Snapshot, fmt: (c: number) 
     if (old.name !== i.name) out.push(`«${old.name}» ora si chiama «${i.name}»`);
     if (old.price !== i.price) out.push(`Prezzo di «${i.name}»: ${old.price == null ? 'nessuno' : fmt(old.price)} → ${i.price == null ? i.price_note || 'nessuno' : fmt(i.price)}`);
     if (old.cat !== i.cat) out.push(`«${i.name}» spostato in ${i.cat}`);
-    if (JSON.stringify(old.allergens) !== JSON.stringify(i.allergens)) out.push(`Allergeni di «${i.name}» aggiornati`);
-    const rest = (z: typeof i) => JSON.stringify([z.description, z.ingredients, z.note, z.tags, z.options, z.photo, z.featured, z.price_note, z.i18n]);
+    if (canon(old.allergens) !== canon(i.allergens)) out.push(`Allergeni di «${i.name}» aggiornati`);
+    const rest = (z: typeof i) => canon([z.description, z.ingredients, z.note, z.tags, z.options, z.photo, z.featured, z.price_note, z.i18n]);
     if (rest(old) !== rest(i)) out.push(`Dettagli di «${i.name}» aggiornati`);
   }
   for (const [id, i] of x) if (!y.has(id)) out.push(`Tolto «${i.name}»`);
-  const cats = (s: Snapshot) => JSON.stringify(s.categories.map((c) => [c.name, c.description, c.i18n]));
+  const cats = (s: Snapshot) => canon(s.categories.map((c) => [c.name, c.description, c.i18n]));
   if (cats(a) !== cats(b)) out.push('Categorie aggiornate');
   const order = (s: Snapshot) => s.categories.flatMap((c) => c.items.map((i) => i.id)).join();
   if (!out.length && order(a) !== order(b)) out.push('Ordine dei piatti cambiato');
-  if (JSON.stringify(a.design) !== JSON.stringify(b.design)) out.push('Aspetto del menù aggiornato');
-  if (JSON.stringify(a.restaurant) !== JSON.stringify(b.restaurant)) out.push('Dati del locale aggiornati');
+  if (canon(a.design) !== canon(b.design)) out.push('Aspetto del menù aggiornato');
+  if (canon(a.restaurant) !== canon(b.restaurant)) out.push('Dati del locale aggiornati');
   return out;
 }
 

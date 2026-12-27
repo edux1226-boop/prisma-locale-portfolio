@@ -1,0 +1,22 @@
+/* L'insegna di lamiera sopra la porta: doppio bordo, quattro rivetti, prezzo a cartellino. */
+[data-tpl="pub"] .m-head { padding: 1.5rem var(--m-pad) 1.5rem; text-align: center; }
+[data-tpl="pub"] .m-cover { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .38; }
+[data-tpl="pub"] .m-sign { position: relative; max-width: 40rem; margin: auto; background: var(--m-accent); color: var(--m-on-accent); padding: 2.4rem 1.75rem 2.1rem; border-radius: .9rem; box-shadow: inset 0 0 0 .4rem var(--m-accent), inset 0 0 0 .56rem var(--m-on-accent); display: grid; justify-items: center; gap: .7rem; }
+[data-tpl="pub"] .m-rivet { position: absolute; width: .55rem; height: .55rem; border-radius: 50%; background: var(--m-on-accent); }
+[data-tpl="pub"] .m-rivet:nth-of-type(1) { top: 1.1rem; left: 1.1rem; } [data-tpl="pub"] .m-rivet:nth-of-type(2) { top: 1.1rem; right: 1.1rem; }
+[data-tpl="pub"] .m-rivet:nth-of-type(3) { bottom: 1.1rem; left: 1.1rem; } [data-tpl="pub"] .m-rivet:nth-of-type(4) { bottom: 1.1rem; right: 1.1rem; }
+[data-tpl="pub"] h1 { font-size: clamp(2.1rem, 10vw, 4.2rem); line-height: 1; }
+[data-tpl="pub"] .m-tagline { font-size: 1.15rem; }
+[data-tpl="pub"] .m-head > .m-place { position: relative; justify-content: center; margin-top: 1.1rem; color: var(--m-text); }
+[data-tpl="pub"] .m-nav a { font-family: var(--m-display); }
+[data-tpl="pub"] .m-nav a[aria-current] { color: var(--m-accent-ink); }
+[data-tpl="pub"] .m-cat > header { text-align: center; }
+[data-tpl="pub"] .m-cat h2 { display: flex; align-items: center; gap: 1rem; font-size: 2rem; }
+[data-tpl="pub"] .m-cat h2::before, [data-tpl="pub"] .m-cat h2::after { content: ""; flex: 1; height: .45rem; border-block: 2px solid var(--m-accent); }
+[data-tpl="pub"] .m-cat-d { margin-inline: auto; }
+[data-tpl="pub"] .it-name { font-family: var(--m-display); font-weight: 400; font-size: 1.25rem; }
+[data-tpl="pub"] .it-price { background: var(--m-accent); color: var(--m-on-accent); padding: .15rem .55rem .15rem 1.05rem; clip-path: polygon(.6rem 0, 100% 0, 100% 100%, .6rem 100%, 0 50%); }
+[data-tpl="pub"] .it-price-b { display: inline-block; }
+[data-tpl="pub"]:not([data-layout="list"]) .it { border-radius: .6rem; overflow: hidden; background: var(--m-surface); }
+[data-tpl="pub"][data-layout="grid"] .it-main { padding: 0 .8rem .9rem; }
+[data-tpl="pub"][data-layout="list"] .it { border-bottom: 1px solid var(--m-line); }

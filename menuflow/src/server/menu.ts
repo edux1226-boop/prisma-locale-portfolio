@@ -7,6 +7,7 @@ import { money } from '@/lib/money';
 import { changesWindow } from '@/lib/plans';
 import { audit, type Actor } from './audit';
 import { asTenant, type Tx } from './db';
+import { KEY_RE } from './storage';
 import { menuQuota, type Workspace } from './workspace';
 
 export const actorOf = (w: Pick<Workspace, 'session'>): Actor => ({ id: w.session.kind === 'device' ? null : w.session.id, label: w.session.label });
@@ -38,11 +39,12 @@ function planned(w: Workspace, i: ItemInput): ItemInput {
 export async function saveItem(w: Workspace, id: string | null, input: ItemInput): Promise<DraftItem> {
   await assertCanEdit(w);
   const i = planned(w, input);
+  if (i.photo_key && !(KEY_RE.test(i.photo_key) && i.photo_key.startsWith(`${w.rid}/photo-`))) throw new AppError('Fotografia non valida: caricala di nuovo.');
   return asTenant(w.rid, async (sql) => {
     const row = {
       category_id: i.category_id, name: i.name, description: i.description, price_cents: i.price_cents, price_note: i.price_note,
       ingredients: i.ingredients, allergens: i.allergens, tags: i.tags, note: i.note, options: sql.json(i.options as never),
-      featured: i.featured, hidden: i.hidden, i18n: sql.json(i.i18n as never), needs_review: false, updated_at: new Date(),
+      featured: i.featured, hidden: i.hidden, photo_key: i.photo_key, i18n: sql.json(i.i18n as never), needs_review: false, updated_at: new Date(),
     };
     const [cat] = await sql`select 1 from categories where id = ${i.category_id}`;
     if (!cat) throw new AppError('La categoria non esiste più. Ricarica la pagina.');

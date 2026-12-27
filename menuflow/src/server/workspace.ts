@@ -45,6 +45,14 @@ export const workspacePage = cache(async (rid: string, devices = false): Promise
   return { ...venue, rid, session, isAdmin: session.kind === 'admin' };
 });
 
+/** Come workspacePage, ma un locale bloccato vede solo abbonamento e assistenza, e una funzione fuori piano riporta all'inizio. */
+export async function venuePage(rid: string, need: { feature?: Feature; evenIfBlocked?: boolean } = {}): Promise<Workspace> {
+  const w = await workspacePage(rid);
+  if (w.access.state === 'blocked' && !w.isAdmin && !need.evenIfBlocked) redirect(`/locale/${rid}/abbonamento`);
+  if (need.feature && !w.plan.features[need.feature]) redirect(`/locale/${rid}`);
+  return w;
+}
+
 type Need = { feature?: Feature; devices?: boolean; evenIfBlocked?: boolean };
 
 /** Stesso controllo per azioni ed endpoint: qui un accesso negato è un errore, non un redirect. */

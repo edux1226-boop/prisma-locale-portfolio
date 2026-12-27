@@ -1,0 +1,27 @@
+/* Adesivi attaccati al chiosco: contorni neri, ombre piene, qualche storto voluto. */
+[data-tpl="streetfood"] { --sf: 3px solid var(--m-text); }
+[data-tpl="streetfood"] .m-head { padding: 1.5rem var(--m-pad) 1.75rem; border-bottom: var(--sf); overflow: visible; }
+[data-tpl="streetfood"] .m-cover { height: 12.5rem; border: var(--sf); }
+[data-tpl="streetfood"] .m-sticker { position: relative; display: inline-block; background: var(--m-accent); color: var(--m-on-accent); border: var(--sf); box-shadow: 6px 6px 0 var(--m-text); padding: 1rem 1.25rem .9rem; rotate: -2.5deg; max-width: 100%; }
+[data-tpl="streetfood"] .m-cover + .m-sticker { margin-top: -2.5rem; margin-left: .75rem; }
+[data-tpl="streetfood"] h1 { font-size: clamp(2rem, 9.5vw, 4.2rem); line-height: .98; }
+[data-tpl="streetfood"] .m-burst { margin-top: 1.4rem; font-weight: 700; font-size: 1.2rem; }
+[data-tpl="streetfood"] .m-place { color: var(--m-text); margin-top: .8rem; font-weight: 700; }
+[data-tpl="streetfood"] .m-bar { border-bottom: var(--sf); }
+[data-tpl="streetfood"] .m-nav { gap: .5rem; }
+[data-tpl="streetfood"] .m-nav a { background: var(--m-surface); color: var(--m-on-surface); border: 2px solid var(--m-text); font-weight: 700; font-size: 1.1rem; }
+[data-tpl="streetfood"] .m-nav a[aria-current] { background: var(--m-text); color: var(--m-bg); }
+[data-tpl="streetfood"] .m-cat h2 { font-size: clamp(1.8rem, 8vw, 3rem); line-height: 1; }
+[data-tpl="streetfood"] .m-cat-d { font-size: 1.15rem; }
+[data-tpl="streetfood"] .it { background: var(--m-surface); color: var(--m-on-surface); border: var(--sf); box-shadow: 4px 4px 0 var(--m-text); }
+[data-tpl="streetfood"] .it-ph { border-radius: 0; }
+[data-tpl="streetfood"][data-layout="grid"] .it-b { gap: 0; }
+[data-tpl="streetfood"][data-layout="grid"] .it-main { padding: .75rem .8rem .9rem; }
+[data-tpl="streetfood"][data-layout="grid"] .it-ph { border-bottom: var(--sf); }
+[data-tpl="streetfood"][data-layout="list"] .it { margin-bottom: 1rem; }
+[data-tpl="streetfood"][data-layout="list"] .it-b { padding: .9rem; }
+[data-tpl="streetfood"] .it-name { font-size: 1.2rem; }
+[data-tpl="streetfood"] .it-price { background: var(--m-accent); color: var(--m-on-accent); padding: 0 .4rem; font-size: 1.15rem; }
+[data-tpl="streetfood"] .it-price-b { display: inline-block; }
+[data-tpl="streetfood"] ~ .m-sheet, [data-tpl="streetfood"] .m-btn { border-radius: 0; }
+[data-tpl="streetfood"][data-layout="grid"] .it { align-self: start; }

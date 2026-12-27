@@ -1,0 +1,17 @@
+/* Il coperchio del cartone della pizza: rosso pieno, cerchi stampati, scritta inclinata. */
+[data-tpl="pizzeria"] .m-head { background: var(--m-accent); color: var(--m-on-accent); }
+[data-tpl="pizzeria"] .m-cover { height: 12rem; }
+[data-tpl="pizzeria"] .m-head-in { position: relative; text-align: center; padding: 2.75rem var(--m-pad) 2.5rem; display: grid; justify-items: center; gap: .9rem; }
+[data-tpl="pizzeria"] h1 { font-size: clamp(2.9rem, 14vw, 6rem); line-height: .98; rotate: -4deg; }
+[data-tpl="pizzeria"] .m-tagline { font-size: 1.15rem; max-width: 32ch; }
+[data-tpl="pizzeria"] .m-head .m-place { color: inherit; justify-content: center; }
+[data-tpl="pizzeria"] .m-rings { position: absolute; width: 34rem; max-width: none; left: 50%; bottom: 50%; translate: -50% 50%; fill: none; stroke: currentColor; stroke-width: 2.5; opacity: .2; }
+[data-tpl="pizzeria"] .m-flag { display: block; height: .7rem; background: linear-gradient(90deg, #14824A 0 33.3%, #FFFFFF 33.3% 66.6%, #C8201C 66.6%); }
+[data-tpl="pizzeria"] .m-nav a { font-weight: 700; border-radius: 2rem; }
+[data-tpl="pizzeria"] .m-nav a[aria-current] { background: var(--m-accent); color: var(--m-on-accent); }
+[data-tpl="pizzeria"] .m-cat h2 { color: var(--m-accent-ink); font-size: 2.35rem; }
+[data-tpl="pizzeria"][data-layout="list"] .it { border-bottom: 2px dotted var(--m-line); }
+[data-tpl="pizzeria"][data-layout="list"] .it-ph { border-radius: 50%; width: 7rem; height: 7rem; }
+[data-tpl="pizzeria"] .it-price { font-size: 1.15rem; }
+[data-tpl="pizzeria"]:not([data-layout="list"]) .it { border-radius: 1rem; overflow: hidden; border: 1px solid var(--m-line); }
+@media (min-width: 60rem) { [data-tpl="pizzeria"][data-layout="list"] .m-items { columns: 2; column-gap: 3.5rem; } [data-tpl="pizzeria"][data-layout="list"] .it { break-inside: avoid; } }

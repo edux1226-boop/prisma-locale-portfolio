@@ -5,7 +5,7 @@
   "description": "Piattaforma SaaS per menù digitali, QR code e ordinazioni al tavolo.",
   "type": "module",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.15"
   },
   "scripts": {
     "dev": "next dev",
@@ -15,11 +15,10 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "db:migrate": "node scripts/migrate.mjs",
-    "db:demo": "tsx scripts/seed-demo.ts",
+    "db:demo": "tsx --import ./scripts/outside-next.mjs scripts/seed-demo.ts",
     "admin:create": "node scripts/create-admin.mjs",
     "jobs": "node scripts/jobs.mjs",
-    "backup": "bash scripts/backup.sh",
-    "fonts": "node scripts/fonts.mjs"
+    "backup": "bash scripts/backup.sh"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
@@ -28,6 +27,7 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@react-pdf/renderer": "^4.9.2",
     "aws4fetch": "^1.0.20",
+    "fontkit": "^3.1.1",
     "lucide-react": "^1.96.0",
     "mammoth": "^1.13.1",
     "next": "^16.5.3",
@@ -51,6 +51,7 @@
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "jsqr": "^1.4.0",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",

@@ -1,0 +1,25 @@
+/* Una carta degustazione: tutto al centro, il bianco fa da separatore. */
+[data-tpl="finedining"] .m-head { text-align: center; padding: 4.5rem var(--m-pad) 3rem; display: grid; justify-items: center; gap: 1.25rem; }
+[data-tpl="finedining"] .m-cover { height: 15rem; max-width: 46rem; margin-bottom: 1rem; }
+[data-tpl="finedining"] h1 { font-size: clamp(2.8rem, 12vw, 5.5rem); line-height: 1; }
+[data-tpl="finedining"] .m-sprig { width: 7.5rem; fill: none; stroke: var(--m-accent); stroke-width: 1; }
+[data-tpl="finedining"] .m-tagline { font-size: 1.25rem; max-width: 34ch; }
+[data-tpl="finedining"] .m-place { justify-content: center; }
+[data-tpl="finedining"] .m-bar { border: 0; }
+[data-tpl="finedining"] .m-nav { font-size: 1.1rem; }
+[data-tpl="finedining"] .m-nav a[aria-current] { box-shadow: inset 0 -1px var(--m-accent); }
+[data-tpl="finedining"] .m-body { max-width: 44rem; }
+[data-tpl="finedining"] .m-cat { text-align: center; padding-top: 4.5rem; }
+[data-tpl="finedining"] .m-cat h2 { font-size: 2.6rem; }
+[data-tpl="finedining"] .m-cat-d { margin-inline: auto; font-size: 1.1rem; }
+[data-tpl="finedining"] .m-items { margin-top: 1.75rem; }
+[data-tpl="finedining"] .it-name { font-weight: 400; font-size: 1.45rem; }
+[data-tpl="finedining"] .it-price { font-weight: 400; }
+[data-tpl="finedining"] .it-desc { font-size: 1.1rem; }
+[data-tpl="finedining"][data-layout="list"] .it-b { flex-direction: column; align-items: center; text-align: center; gap: 1rem; padding: 1.1rem 0; }
+[data-tpl="finedining"][data-layout="list"] .it-ph { order: 0; width: 100%; max-width: 24rem; height: auto; aspect-ratio: 3 / 2; border-radius: 0; }
+[data-tpl="finedining"] .it-head { justify-content: center; }
+[data-tpl="finedining"][data-price="right"] .it-dots { flex: none; }
+[data-tpl="finedining"] .it-meta { justify-content: center; }
+[data-tpl="finedining"] .it-ph { border-radius: 0; }
+@media (min-width: 48rem) { [data-tpl="finedining"] .m-nav { justify-content: safe center; } }

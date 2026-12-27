@@ -1,0 +1,17 @@
+/* La tovaglia a quadri, il cartoncino in mezzo e i puntini che portano al prezzo. */
+[data-tpl="trattoria"] .m-head { --q: color-mix(in srgb, var(--m-accent) 50%, transparent); background-color: var(--m-bg); background-image: linear-gradient(var(--q) 50%, transparent 50%), linear-gradient(90deg, var(--q) 50%, transparent 50%); background-size: 2.5rem 2.5rem; padding: 2.25rem var(--m-pad); }
+[data-tpl="trattoria"] .m-cover { height: 11rem; max-width: 34rem; margin: 0 auto; display: block; }
+[data-tpl="trattoria"] .m-card { background: var(--m-bg); max-width: 34rem; margin: auto; text-align: center; padding: 2rem 1.5rem 1.75rem; display: grid; justify-items: center; gap: .7rem; }
+[data-tpl="trattoria"] h1 { font-size: clamp(2.2rem, 10vw, 3.6rem); line-height: 1.04; color: var(--m-accent-ink); }
+[data-tpl="trattoria"] .m-tagline { font-size: 1.15rem; }
+[data-tpl="trattoria"] .m-place { justify-content: center; }
+[data-tpl="trattoria"] .m-nav a[aria-current] { color: var(--m-accent-ink); font-weight: 700; }
+[data-tpl="trattoria"] .m-body { max-width: 66rem; }
+[data-tpl="trattoria"] .m-cat > header { text-align: center; }
+[data-tpl="trattoria"] .m-cat h2 { font-size: 2.1rem; color: var(--m-accent-ink); }
+[data-tpl="trattoria"] .m-cat-d { margin-inline: auto; }
+[data-tpl="trattoria"] .it-name { font-size: 1.2rem; }
+[data-tpl="trattoria"][data-price="right"][data-layout="list"] .it-dots { border-bottom: 2px dotted var(--m-muted); translate: 0 -.25em; min-width: 1.5rem; }
+[data-tpl="trattoria"][data-layout="list"] .it-b { padding: .6rem 0; }
+[data-tpl="trattoria"] .it-ph { border-radius: .25rem; }
+@media (min-width: 60rem) { [data-tpl="trattoria"][data-layout="list"] .m-items { columns: 2; column-gap: 4rem; } [data-tpl="trattoria"][data-layout="list"] .it { break-inside: avoid; } }

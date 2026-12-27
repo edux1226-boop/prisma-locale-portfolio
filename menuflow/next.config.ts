@@ -18,9 +18,11 @@ const csp = [
 const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
+  devIndicators: false,
   agentRules: false,
-  serverExternalPackages: ['sharp', 'postgres', '@react-pdf/renderer', 'unpdf', 'mammoth', 'nodemailer'],
-  outputFileTracingIncludes: { '/api/pdf/**': ['./public/fonts/**'] },
+  experimental: { agentUpgrade: false },
+  serverExternalPackages: ['sharp', 'postgres', '@react-pdf/renderer', 'unpdf', 'mammoth', 'nodemailer', 'fontkit'],
+  outputFileTracingIncludes: { '/api/**': ['./assets/pdf-fonts/**'] },
   turbopack: {
     root: import.meta.dirname,
     rules: { '*.css': { loaders: ['@tailwindcss/turbopack'], as: '*.css' } },

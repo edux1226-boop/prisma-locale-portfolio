@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { env } from '@/server/env';
 import { getSettings } from '@/server/settings';
 import './globals.css';
 
@@ -6,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { brand_name } = await getSettings();
-  return { title: { default: brand_name, template: `%s | ${brand_name}` }, description: 'Menù digitali e ordinazioni al tavolo.' };
+  return { metadataBase: new URL(env.appUrl), title: { default: brand_name, template: `%s | ${brand_name}` }, description: 'Menù digitali e ordinazioni al tavolo.' };
 }
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 

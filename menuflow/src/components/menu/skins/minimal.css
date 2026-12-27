@@ -1,0 +1,19 @@
+/* Una griglia di due colonne: a sinistra la categoria, a destra i piatti. Nient'altro. */
+[data-tpl="minimal"] .m-head-in { max-width: 72rem; margin: auto; padding: 2.25rem var(--m-pad) 2rem; display: grid; gap: 1rem; }
+[data-tpl="minimal"] h1 { font-size: clamp(2.4rem, 9vw, 4.5rem); line-height: 1; letter-spacing: -.045em; }
+[data-tpl="minimal"] .m-tagline { max-width: 40ch; }
+[data-tpl="minimal"] .m-nav { gap: 0; }
+[data-tpl="minimal"] .m-nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .45em; }
+[data-tpl="minimal"] .m-cat { border-top: 1px solid var(--m-text); padding-top: 1rem; margin-top: 2.5rem; }
+[data-tpl="minimal"] .m-cat:first-of-type { margin-top: 1.5rem; }
+[data-tpl="minimal"] .m-cat h2 { font-size: 1.35rem; letter-spacing: -.02em; }
+[data-tpl="minimal"] .it-name, [data-tpl="minimal"] .it-price { font-weight: 400; }
+[data-tpl="minimal"][data-layout="list"] .it-b { padding: .7rem 0; }
+[data-tpl="minimal"] .it-ph { border-radius: 0; }
+@media (min-width: 48rem) {
+  [data-tpl="minimal"] .m-head-in { grid-template-columns: 1fr auto; align-items: end; padding-top: 4rem; }
+  [data-tpl="minimal"] .m-logo { grid-column: 1 / -1; }
+  [data-tpl="minimal"] .m-cat { display: grid; grid-template-columns: 16rem 1fr; gap: 0 3rem; }
+  [data-tpl="minimal"] .m-cat > header { position: sticky; top: 5rem; align-self: start; }
+  [data-tpl="minimal"] .m-items { margin-top: 0; }
+}

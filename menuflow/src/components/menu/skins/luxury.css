@@ -1,0 +1,20 @@
+/* Buio, un filetto metallico e titoli che occupano tutta la larghezza. */
+[data-tpl="luxury"] .m-head { padding: 0 0 1.5rem; }
+[data-tpl="luxury"] .m-cover { height: 78dvh; max-height: 40rem; mask-image: linear-gradient(#000 45%, transparent); }
+[data-tpl="luxury"] .m-head-in { padding: 4rem var(--m-pad) 1.5rem; }
+[data-tpl="luxury"] [data-cover="true"] .m-head-in { margin-top: -11rem; position: relative; padding-top: 0; }
+[data-tpl="luxury"] h1 { font-size: clamp(3.4rem, 17vw, 9.5rem); line-height: .9; letter-spacing: -.035em; }
+[data-tpl="luxury"] .m-logo { margin-bottom: 1.5rem; }
+[data-tpl="luxury"] .m-tagline { margin-top: 1.25rem; padding-top: 1.1rem; border-top: 1px solid var(--m-accent); max-width: 30rem; font-size: 1.15rem; }
+[data-tpl="luxury"] .m-head > .m-place { padding-inline: var(--m-pad); }
+[data-tpl="luxury"] .m-nav a[aria-current] { color: var(--m-accent-ink); }
+[data-tpl="luxury"] .m-cat { padding-top: 5rem; }
+[data-tpl="luxury"] .m-cat h2 { font-size: clamp(2.9rem, 13vw, 6.5rem); line-height: .95; letter-spacing: -.03em; }
+[data-tpl="luxury"] .m-items { margin-top: 2rem; }
+[data-tpl="luxury"][data-layout="list"] .it { border-top: 1px solid color-mix(in srgb, var(--m-accent) 45%, transparent); }
+[data-tpl="luxury"][data-layout="list"] .it-b { padding: 1.5rem 0; gap: 1.25rem; }
+[data-tpl="luxury"][data-layout="list"] .it-ph { width: 6.5rem; height: 8.5rem; border-radius: 0; }
+[data-tpl="luxury"] .it-name { font-family: var(--m-display); font-weight: 400; font-size: 1.5rem; }
+[data-tpl="luxury"] .it-price { font-weight: 400; color: var(--m-accent-ink); font-size: 1.15rem; }
+[data-tpl="luxury"] .it-ph { border-radius: 0; }
+@media (min-width: 60rem) { [data-tpl="luxury"][data-layout="list"] .m-cat { display: grid; grid-template-columns: 5fr 7fr; gap: 3rem; } [data-tpl="luxury"] .m-cat > header { position: sticky; top: 6rem; align-self: start; } [data-tpl="luxury"][data-layout="list"] .m-cat h2 { font-size: 4.2rem; } [data-tpl="luxury"][data-layout="list"] .m-items { margin-top: 0; } }

@@ -62,7 +62,7 @@ export async function login(email: string, password: string): Promise<{ role: 'a
   await rateLimit(`login:${await clientKey()}`, 30, 900, slow);
   await rateLimit(`login:${sha256(mail)}`, 8, 900, slow);
   const [u] = await system((sql) => sql<{ id: string; password_hash: string | null; disabled: boolean; role: 'admin' | 'owner'; restaurant_id: string | null; status: string | null }[]>`
-    select u.*, r.status from users u left join restaurants r on r.id = u.restaurant_id where email = ${mail}`);
+    select u.*, r.status from users u left join restaurants r on r.id = u.restaurant_id where u.email = ${mail}`);
   const good = await verifyPassword(password, u?.password_hash ?? null);
   if (!u || !good || u.disabled || u.status === 'deleted') throw new AppError('Email o password non corrette.', 401);
   await system(async (sql) => {

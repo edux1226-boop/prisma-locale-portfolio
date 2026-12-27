@@ -1,0 +1,20 @@
+/* Colonne verticali e un solo cerchio. Il nome del locale si legge dall'alto in basso. */
+[data-tpl="sushi"] .m-head { display: grid; grid-template-columns: auto 1fr; gap: 0 1.5rem; padding: 2rem var(--m-pad) 1.5rem; min-height: 21rem; }
+[data-tpl="sushi"] h1 { writing-mode: vertical-rl; font-size: clamp(2.6rem, 11vw, 4.4rem); line-height: 1.05; max-height: 24rem; position: relative; }
+[data-tpl="sushi"] .m-sun { position: absolute; width: 13rem; height: 13rem; border-radius: 50%; background: var(--m-accent); right: -2.5rem; top: 1.75rem; }
+[data-tpl="sushi"] .m-side { position: relative; align-self: end; display: grid; gap: .8rem; }
+[data-tpl="sushi"] .m-place { display: grid; }
+[data-tpl="sushi"] .m-cover { grid-column: 1 / -1; margin-top: 1.5rem; height: 12rem; }
+[data-tpl="sushi"] .m-nav a[aria-current]::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--m-accent); margin-right: .5rem; }
+[data-tpl="sushi"] .m-cat { display: grid; grid-template-columns: 3.25rem 1fr; gap: 0 .75rem; padding-top: 3rem; }
+[data-tpl="sushi"] .m-cat > header { border-right: 1px solid var(--m-line); writing-mode: vertical-rl; }
+[data-tpl="sushi"] .m-cat h2 { font-size: 1.75rem; }
+[data-tpl="sushi"] .m-cat-d { margin: 0; font-size: .95rem; }
+[data-tpl="sushi"] .m-items { margin-top: 0; min-width: 0; }
+[data-tpl="sushi"] .it-name { font-weight: 400; }
+[data-tpl="sushi"] .it-price { font-weight: 400; color: var(--m-accent-ink); }
+[data-tpl="sushi"]:not([data-layout="list"]) .it-price { color: var(--m-accent-ink); }
+[data-tpl="sushi"] .it-ph { border-radius: 0; }
+[data-tpl="sushi"][data-layout="cards"] .it { background: none; color: inherit; }
+[data-tpl="sushi"][data-layout="cards"] .it-main { padding-inline: 0; }
+@media (min-width: 48rem) { [data-tpl="sushi"] .m-head { max-width: 72rem; margin: auto; min-height: 27rem; } [data-tpl="sushi"] .m-sun { width: 20rem; height: 20rem; right: 6%; } [data-tpl="sushi"] .m-cat { grid-template-columns: 6rem 1fr; gap: 0 2.5rem; } [data-tpl="sushi"] .m-cat h2 { font-size: 2.4rem; } }

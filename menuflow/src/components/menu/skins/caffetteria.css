@@ -1,0 +1,22 @@
+/* L'etichetta del barattolo, e ogni categoria su un vassoio tondo. */
+[data-tpl="caffetteria"] .m-head { text-align: center; padding: 1.75rem var(--m-pad) 1.5rem; }
+[data-tpl="caffetteria"] .m-cover { height: 13rem; border-radius: 7rem 7rem 1.5rem 1.5rem; }
+[data-tpl="caffetteria"] .m-label { position: relative; max-width: 27rem; margin: auto; padding: 2.4rem 2.5rem 2.2rem; display: grid; justify-items: center; gap: .6rem; }
+[data-tpl="caffetteria"] .m-cover + .m-label { margin-top: -4rem; }
+[data-tpl="caffetteria"] .m-label > svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--m-surface); stroke: var(--m-accent); stroke-width: 2; }
+[data-tpl="caffetteria"] .m-label > svg path { vector-effect: non-scaling-stroke; }
+[data-tpl="caffetteria"] .m-label > :not(svg) { position: relative; color: var(--m-on-surface); }
+[data-tpl="caffetteria"] h1 { font-size: clamp(2.1rem, 9vw, 3.2rem); line-height: 1.05; letter-spacing: -.02em; }
+[data-tpl="caffetteria"] .m-head > .m-place { justify-content: center; margin-top: 1rem; }
+[data-tpl="caffetteria"] .m-bar { border: 0; }
+[data-tpl="caffetteria"] .m-nav { gap: .5rem; }
+[data-tpl="caffetteria"] .m-nav a { border-radius: 2rem; padding: 0 1.1rem; background: var(--m-surface); color: var(--m-on-surface); }
+[data-tpl="caffetteria"] .m-nav a[aria-current] { background: var(--m-accent); color: var(--m-on-accent); }
+[data-tpl="caffetteria"] .m-cat { background: var(--m-surface); color: var(--m-on-surface); border-radius: 1.75rem; padding: 1.5rem 1.35rem .75rem; margin-top: 1.25rem; }
+[data-tpl="caffetteria"][data-layout="list"] .it + .it { border-top: 1px solid var(--m-line); }
+[data-tpl="caffetteria"] .it-ph { border-radius: 1.25rem; }
+[data-tpl="caffetteria"] .it-name { font-weight: 400; font-size: 1.12rem; }
+[data-tpl="caffetteria"] .it-star { color: var(--m-accent-ink-s); }
+[data-tpl="caffetteria"][data-layout="cards"] .it-main { padding-inline: 0; }
+[data-tpl="caffetteria"] .m-items { padding-bottom: .75rem; }
+@media (min-width: 60rem) { [data-tpl="caffetteria"][data-layout="list"] .m-cats { columns: 2; column-gap: 1.25rem; } [data-tpl="caffetteria"][data-layout="list"] .m-cat { break-inside: avoid; margin: 0 0 1.25rem; } [data-tpl="caffetteria"][data-layout="list"] .m-cats { padding-top: 1.25rem; } }
