@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BellRing, Languages, ReceiptText, Search, SlidersHorizontal, X } from 'lucide-react';
+import { BellRing, HandPlatter, Languages, ReceiptText, Search, SlidersHorizontal, X } from 'lucide-react';
 import { ALLERGEN_KEYS, ALLERGENS, TAGS } from '@/lib/allergens';
 import { LANG_LOCALE, LANG_NAMES, type Lang } from '@/lib/langs';
 import { mediaUrl } from '@/lib/media';
@@ -18,7 +18,7 @@ import { useOrder } from './use-order';
 import './menu.css';
 import './skins/index.css';
 
-type Panel = 'cart' | 'orders' | 'filters' | 'langs' | null;
+type Panel = 'cart' | 'table' | 'filters' | 'langs' | null;
 
 export function MenuApp({ slug, snap, soldOut, showAllergens, guest: initial = null, preview, startLang }: {
   slug: string; snap: Snapshot; soldOut: string[]; showAllergens: boolean; guest?: GuestState | null; preview?: boolean; startLang?: Lang;
@@ -107,8 +107,7 @@ export function MenuApp({ slug, snap, soldOut, showAllergens, guest: initial = n
         </footer>
         {o.guest?.table != null && (
           <div className="m-dock">
-            {o.guest.waiter && <button className="m-round" aria-label={t.callWaiter} aria-pressed={o.guest.open_requests.includes('waiter')} onClick={() => ask('waiter')}><BellRing size={22} /></button>}
-            {o.guest.orders.length > 0 && <button className="m-round" aria-label={t.myOrders} onClick={() => setPanel('orders')}><ReceiptText size={22} /></button>}
+            <button className="m-round" onClick={() => setPanel('table')}><HandPlatter size={22} aria-hidden /><b>{t.table} {o.guest.table}</b></button>
             {count > 0 && <button className="m-btn" onClick={() => setPanel('cart')}><span>{t.viewOrder}</span><span>{count}</span><span>{price(total)}</span></button>}
           </div>
         )}
@@ -121,9 +120,14 @@ export function MenuApp({ slug, snap, soldOut, showAllergens, guest: initial = n
       <Sheet open={panel === 'cart' || !!o.received} onClose={() => { setPanel(null); o.setReceived(null); }} label={t.cart} closeLabel={t.close} style={vars}>
         {o.received ? <ReceivedView order={o.received} t={t} price={price} onClose={() => { setPanel(null); o.setReceived(null); }} /> : <CartView o={o} items={items} lang={lang} t={t} price={price} />}
       </Sheet>
-      <Sheet open={panel === 'orders'} onClose={() => setPanel(null)} label={t.myOrders} closeLabel={t.close} style={vars}>
-        <OrdersView orders={o.guest?.orders ?? []} t={t} price={price} />
-        {o.guest?.bill && <div className="m-act"><button className="m-btn" disabled={o.guest.open_requests.includes('bill')} onClick={() => { ask('bill'); setPanel(null); }}>{o.guest.open_requests.includes('bill') ? t.billAsked : t.askBill}</button></div>}
+      <Sheet open={panel === 'table'} onClose={() => setPanel(null)} label={`${t.table} ${o.guest?.table ?? ''}`} closeLabel={t.close} style={vars}>
+        <div className="m-sheet-b"><h2>{t.table} {o.guest?.table}</h2>
+          {!ordering && <p className="m-soft" style={{ marginTop: '.6rem' }}>{whyNot(o.guest?.reason, t)}</p>}
+          <div style={{ display: 'grid', gap: '.6rem', marginTop: '1.1rem' }}>
+            {o.guest?.waiter && <button className="m-btn" disabled={o.guest.open_requests.includes('waiter')} onClick={() => { ask('waiter'); setPanel(null); }}><BellRing size={20} aria-hidden /><span>{o.guest.open_requests.includes('waiter') ? t.called : t.callWaiter}</span></button>}
+            {o.guest?.bill && <button className="m-btn" disabled={o.guest.open_requests.includes('bill')} onClick={() => { ask('bill'); setPanel(null); }}><ReceiptText size={20} aria-hidden /><span>{o.guest.open_requests.includes('bill') ? t.billAsked : t.askBill}</span></button>}
+          </div></div>
+        {!!o.guest?.orders.length && <OrdersView orders={o.guest.orders} t={t} price={price} />}
       </Sheet>
       <Sheet open={panel === 'langs'} onClose={() => setPanel(null)} label={t.language} closeLabel={t.close} style={vars}>
         <div className="m-sheet-b"><h2>{t.language}</h2><div style={{ marginTop: '1rem' }}>{r.langs.map((l) => <label key={l} className="m-opt"><input type="radio" name="lang" checked={l === lang} onChange={() => { setLang(l); setPanel(null); }} /><span lang={l}>{LANG_NAMES[l]}</span></label>)}</div></div>
