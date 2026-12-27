@@ -21,12 +21,24 @@ export function pool(): Sql {
   }));
 }
 
+/** Dopo una migrazione le connessioni già aperte ricordano la forma vecchia delle tabelle e fallirebbero fino al riavvio. */
+const outdated = (e: unknown) => (e as { code?: string })?.code === '0A000' && /cached plan/.test((e as Error).message);
+
 export async function run<T>(ctx: Scope, fn: (sql: Tx) => Promise<T>): Promise<T> {
   const rid = 'rid' in ctx ? ctx.rid : '';
-  return (await pool().begin(async (sql) => {
+  const go = (db: Sql) => db.begin(async (sql) => {
     await sql`select set_config('app.scope', ${ctx.scope}, true), set_config('app.rid', ${rid}, true)`;
     return fn(sql);
-  })) as T;
+  }) as Promise<T>;
+  const db = pool();
+  try {
+    return await go(db);
+  } catch (e) {
+    if (!outdated(e)) throw e;
+    // La transazione è stata annullata per intero: si può rifare su connessioni nuove senza doppioni.
+    if (store.__mfSql === db) { store.__mfSql = undefined; void db.end({ timeout: 30 }); }
+    return go(pool());
+  }
 }
 
 export const system = <T>(fn: (sql: Tx) => Promise<T>) => run({ scope: 'system' }, fn);
