@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@font-face { font-family: "Hanken"; src: url("/fonts/ui.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Sofia Condensed"; src: url("/fonts/kds.woff2") format("woff2"); font-weight: 1 1000; font-display: swap; }
+
+/* Due ambienti, stessi componenti: scuro per noi, chiaro per il ristoratore. */
+[data-theme="admin"] {
+  color-scheme: dark;
+  --bg: #000000; --panel: #151819; --raise: #212526; --line: #33393A; --ink: #FFFFFF; --soft: #A9B0AE;
+  --accent: #C4F23A; --on-accent: #0D1400; --accent-ink: #C4F23A;
+  --ok: #57D59A; --ok-bg: #0E2A1D; --warn: #FFC24B; --warn-bg: #33260A; --bad: #FF8577; --bad-bg: #3A1512; --field: #0B0D0D;
+}
+[data-theme="venue"] {
+  color-scheme: light;
+  --bg: #EEF2EF; --panel: #FFFFFF; --raise: #F3F6F4; --line: #D3DBD6; --ink: #101A14; --soft: #55625A;
+  --accent: #0A6B43; --on-accent: #FFFFFF; --accent-ink: #0A6B43;
+  --ok: #0A6B43; --ok-bg: #DFF3E8; --warn: #855300; --warn-bg: #FFF0CF; --bad: #B3261E; --bad-bg: #FDE7E4; --field: #FFFFFF;
+}
+
+@theme inline {
+  --font-sans: "Hanken", system-ui, sans-serif;
+  --font-kds: "Sofia Condensed", "Hanken", system-ui, sans-serif;
+  --color-bg: var(--bg); --color-panel: var(--panel); --color-raise: var(--raise); --color-line: var(--line);
+  --color-ink: var(--ink); --color-soft: var(--soft); --color-accent: var(--accent); --color-on-accent: var(--on-accent);
+  --color-accent-ink: var(--accent-ink); --color-ok: var(--ok); --color-ok-bg: var(--ok-bg); --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg); --color-bad: var(--bad); --color-bad-bg: var(--bad-bg); --color-field: var(--field);
+}
+
+@layer base {
+  html { font-family: var(--font-sans); -webkit-text-size-adjust: 100%; }
+  [data-theme] { background: var(--bg); color: var(--ink); }
+  button, a, input, select, textarea, summary { outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--accent, currentColor); }
+  button:not(:disabled), summary, label:has(input[type="checkbox"]), label:has(input[type="radio"]) { cursor: pointer; }
+  h1, h2, h3 { text-wrap: balance; }
+  dialog::backdrop { background: rgb(0 0 0 / .62); }
+}
+
+@utility field {
+  width: 100%; min-height: 2.75rem; padding: .55rem .75rem; border: 1px solid var(--line); border-radius: .5rem;
+  background: var(--field); color: var(--ink); font-size: 1rem; line-height: 1.4;
+  &::placeholder { color: var(--soft); opacity: .75; }
+  &:focus { border-color: var(--accent); outline: 2px solid color-mix(in srgb, var(--accent) 35%, transparent); outline-offset: 0; }
+  &:disabled { opacity: .6; }
+}
+@utility num { font-variant-numeric: tabular-nums; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes ring { 50% { background-color: color-mix(in srgb, var(--accent) 30%, transparent); } }
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
