@@ -8,3 +8,11 @@
 .env
 .env.*
 !.env.example
+
+# dimostrazione: si rigenera con node artefatto/costruisci.mjs
+/artefatto/pagina/fonts/
+/artefatto/pagina/*.js
+/artefatto/pagina/*.css
+/artefatto/pagina/menu.html
+/artefatto/pagina/cucina.html
+/artefatto/pagina/sala.html

@@ -1,0 +1,724 @@
+{
+ "v": 1,
+ "design": {
+  "font": "shrikhand",
+  "cover": true,
+  "price": "right",
+  "colors": {
+   "bg": "#FFFDF8",
+   "text": "#2A1512",
+   "muted": "#7A5F59",
+   "accent": "#C8201C",
+   "surface": "#FFFFFF"
+  },
+  "layout": "list",
+  "photos": true,
+  "tagline": "Forno a legna, dal 1984",
+  "template": "pizzeria",
+  "ornaments": true
+ },
+ "categories": [
+  {
+   "id": "e5770d35-592b-4026-aa44-33cd8080c85a",
+   "i18n": {
+    "en": {
+     "ok": true,
+     "name": "Starters",
+     "note": "",
+     "options": {},
+     "description": "",
+     "ingredients": ""
+    }
+   },
+   "name": "Per iniziare",
+   "items": [
+    {
+     "id": "38dc42bc-6637-48f9-a61a-342a89710ba0",
+     "i18n": {
+      "en": {
+       "ok": true,
+       "name": "Tomato bruschetta",
+       "note": "",
+       "options": {},
+       "description": "Toasted house bread with diced tomato and basil.",
+       "ingredients": ""
+      }
+     },
+     "name": "Bruschette al pomodoro",
+     "note": "",
+     "tags": [
+      "vegano"
+     ],
+     "photo": "bruschette-al-pomodoro",
+     "price": 600,
+     "options": [],
+     "featured": false,
+     "allergens": [
+      "glutine"
+     ],
+     "price_note": "",
+     "description": "Pane di casa tostato, pomodoro a cubetti e basilico.",
+     "ingredients": "Pane, pomodoro, basilico, aglio, olio extravergine"
+    },
+    {
+     "id": "f3968b2c-447c-453a-aca0-805078ebdc1f",
+     "i18n": {
+      "en": {
+       "ok": true,
+       "name": "Rice croquette",
+       "note": "",
+       "options": {},
+       "description": "Rice in tomato sauce with a mozzarella heart, fried to order.",
+       "ingredients": ""
+      }
+     },
+     "name": "Supplì al telefono",
+     "note": "",
+     "tags": [],
+     "photo": null,
+     "price": 250,
+     "options": [],
+     "featured": false,
+     "allergens": [
+      "glutine",
+      "latte",
+      "uova"
+     ],
+     "price_note": "",
+     "description": "Riso al sugo e cuore di mozzarella, fritto al momento.",
+     "ingredients": "Riso, sugo di pomodoro, mozzarella, pangrattato, uova"
+    },
+    {
+     "id": "64014b6c-1387-4c91-8ba0-a51793efc2c8",
+     "i18n": {
+      "en": {
+       "ok": true,
+       "name": "Garden salad",
+       "note": "",
+       "options": {},
+       "description": "Mixed leaves, cherry tomatoes, cucumber and olives.",
+       "ingredients": ""
+      }
+     },
+     "name": "Insalata dell'orto",
+     "note": "",
+     "tags": [
+      "vegano"
+     ],
+     "photo": "insalata-dell-orto",
+     "price": 700,
+     "options": [],
+     "featured": false,
+     "allergens": [],
+     "price_note": "",
+     "description": "Foglie miste, pomodorini, cetriolo e olive.",
+     "ingredients": "Insalata mista, pomodorini, cetriolo, olive"
+    }
+   ],
+   "description": "Da dividere al centro del tavolo."
+  },
+  {
+   "id": "73ba3592-8355-4a05-839d-9513858e6f06",
+   "i18n": {
+    "en": {
+     "ok": true,
+     "name": "Red pizzas",
+     "note": "",
+     "options": {},
+     "description": "",
+     "ingredients": ""
+    }
+   },
+   "name": "Pizze rosse",
+   "items": [
+    {
+     "id": "fb3c24a1-dc01-4a13-b226-c9b1d697e5e1",
+     "i18n": {
+      "en": {
+       "ok": true,
+       "name": "Margherita",
+       "note": "",
+       "options": {},
+       "description": "Tomato, fiordilatte mozzarella, fresh basil.",
+       "ingredients": ""
+      }
+     },
+     "name": "Margherita",
+     "note": "",
+     "tags": [
+      "vegetariano"
+     ],
+     "photo": "margherita",
+     "price": 750,
+     "options": [
+      {
+       "id": "2bd35229-ec96-498b-86c8-0eb6e4d50c64",
+       "name": "Impasto",
+       "type": "single",
+       "choices": [
+        {
+         "id": "8de10a4c-b2a2-4191-a9f7-18d7006c72c8",
+         "name": "Classico",
+         "delta_cents": 0
+        },
+        {
+         "id": "e9da7b63-ee5e-46e1-9f2e-f626286bef52",
+         "name": "Integrale",
+         "delta_cents": 100
+        },
+        {
+         "id": "e120a81b-da5b-4547-bee1-4e8dc808db95",
+         "name": "Senza glutine",
+         "delta_cents": 200
+        }
+       ],
+       "required": true
+      },
+      {
+       "id": "53304061-e580-464c-8927-586e537d1a52",
+       "name": "Aggiunte",
+       "type": "multi",
+       "choices": [
+        {
+         "id": "69546167-8e10-4c1d-9358-8b9bb0d42432",
+         "name": "Mozzarella di bufala",
+         "delta_cents": 250
+        },
+        {
+         "id": "430ea24b-0c94-4920-b3b8-ea1438746004",
+         "name": "Prosciutto crudo",
+         "delta_cents": 300
+        },
+        {
+         "id": "51bf512c-d65d-4796-900d-dd5321a58159",
+         "name": "Funghi",
+         "delta_cents": 150
+        },
+        {
+         "id": "60a8a450-8b33-48b2-90f3-04b0e5512699",
+         "name": "Olive",
+         "delta_cents": 100
+        }
+       ],
+       "required": false
+      }
+     ],
+     "featured": true,
+     "allergens": [
+      "glutine",
+      "latte"
+     ],
+     "price_note": "",
+     "description": "Pomodoro, fiordilatte, basilico fresco.",
+     "ingredients": "Pomodoro San Marzano, fiordilatte, basilico, olio extravergine"
+    },
+    {
+     "id": "7b2da042-5453-4aa5-8a9c-20dd0f309101",
+     "i18n": {
+      "en": {
+       "ok": true,
+       "name": "Diavola",
+       "note": "",
+       "options": {},
+       "description": "Tomato, fiordilatte mozzarella, spicy salami.",
+       "ingredients": ""
+      }
+     },
+     "name": "Diavola",
+     "note": "",
+     "tags": [
+      "piccante"
+     ],
+     "photo": "diavola",
+     "price": 900,
+     "options": [
+      {
+       "id": "31dcefa8-2093-4589-b3a5-4dbb51a7b3a9",
+       "name": "Impasto",
+       "type": "single",
+       "choices": [
+        {
+         "id": "8cc9c459-3e89-45e8-953b-2dcfd800d751",
+         "name": "Classico",
+         "delta_cents": 0
+        },
+        {
+         "id": "171f6288-f7d7-4648-bd98-62159af07128",
+         "name": "Integrale",
+         "delta_cents": 100
+        },
+        {
+         "id": "59e0ceaa-ac80-4690-9296-2e8f0f70bd38",
+         "name": "Senza glutine",
+         "delta_cents": 200
+        }
+       ],
+       "required": true
+      },
+      {
+       "id": "e342762d-e0a6-4b37-85de-67a29cf961e0",
+       "name": "Aggiunte",
+       "type": "multi",
+       "choices": [
+        {
+         "id": "16d857ba-4234-4943-a95e-2b620692c6aa",
+         "name": "Mozzarella di bufala",
+         "delta_cents": 250
+        },
+        {
+         "id": "8423a7b2-00da-448f-bf9e-0be16061d0b2",
+         "name": "Prosciutto crudo",
+         "delta_cents": 300
+        },
+        {
+         "id": "cfac310a-4a2a-40c6-be2e-3ea2a726c98e",
+         "name": "Funghi",
+         "delta_cents": 150
+        },
+        {
+         "id": "cc2ce11f-8f38-4524-8a98-cda0ea38d2f3",
+         "name": "Olive",
+         "delta_cents": 100
+        }
+       ],
+       "required": false
+      }
+     ],
+     "featured": false,
+     "allergens": [
+      "glutine",
+      "latte"
+     ],
+     "price_note": "",
+     "description": "Pomodoro, fiordilatte, salame piccante.",
+     "ingredients": "Pomodoro, fiordilatte, salame piccante"
+    },
+    {
+     "id": "70604f48-87bf-47c9-858f-f07ea3727532",
+     "i18n": {
+      "en": {
+       "ok": true,
+       "name": "Marinara",
+       "note": "",
+       "options": {},
+       "description": "Tomato, garlic, oregano. No cheese.",
+       "ingredients": ""
+      }
+     },
+     "name": "Marinara",
+     "note": "",
+     "tags": [
+      "vegano"
+     ],
+     "photo": null,
+     "price": 600,
+     "options": [
+      {
+       "id": "2a7b0a5d-d324-4316-b2d5-38eea46cbcfc",
+       "name": "Impasto",
+       "type": "single",
+       "choices": [
+        {
+         "id": "622aa6c2-4be6-4f25-ab6c-e9a3d274f2c9",
+         "name": "Classico",
+         "delta_cents": 0
+        },
+        {
+         "id": "5c85767f-d164-487e-bd87-56ab342736ae",
+         "name": "Integrale",
+         "delta_cents": 100
+        },
+        {
+         "id": "4153ea63-646e-4a4f-9cb1-8d6b71253817",
+         "name": "Senza glutine",
+         "delta_cents": 200
+        }
+       ],
+       "required": true
+      },
+      {
+       "id": "78749e28-eb4c-4913-8a37-30c1ca3fdcaa",
+       "name": "Aggiunte",
+       "type": "multi",
+       "choices": [
+        {
+         "id": "c64bdc36-e1ba-4adb-8c78-12375379750d",
+         "name": "Mozzarella di bufala",
+         "delta_cents": 250
+        },
+        {
+         "id": "ed0342eb-1c10-4656-af33-4cf26a1a3587",
+         "name": "Prosciutto crudo",
+         "delta_cents": 300
+        },
+        {
+         "id": "07488fc0-146c-4370-965b-e1fd82905b82",
+         "name": "Funghi",
+         "delta_cents": 150
+        },
+        {
+         "id": "e94009d5-48bd-495a-a230-afcd365b0c37",
+         "name": "Olive",
+         "delta_cents": 100
+        }
+       ],
+       "required": false
+      }
+     ],
+     "featured": false,
+     "allergens": [
+      "glutine"
+     ],
+     "price_note": "",
+     "description": "Pomodoro, aglio, origano. Senza formaggio.",
+     "ingredients": "Pomodoro, aglio, origano, olio extravergine"
+    }
+   ],
+   "description": ""
+  },
+  {
+   "id": "9127f161-1bf0-456e-aeb5-e9cccc50f592",
+   "i18n": {
+    "en": {
+     "ok": true,
+     "name": "White pizzas",
+     "note": "",
+     "options": {},
+     "description": "",
+     "ingredients": ""
+    }
+   },
+   "name": "Pizze bianche",
+   "items": [
+    {
+     "id": "45e6cee5-ed67-4fc7-b80e-425165030fd0",
+     "i18n": {
+      "en": {
+       "ok": true,
+       "name": "Cherry tomato and rocket",
+       "note": "",
+       "options": {},
+       "description": "Fiordilatte mozzarella, cherry tomatoes, fresh rocket.",
+       "ingredients": ""
+      }
+     },
+     "name": "Pomodorini e rucola",
+     "note": "",
+     "tags": [
+      "vegetariano"
+     ],
+     "photo": "pomodorini-e-rucola",
+     "price": 950,
+     "options": [
+      {
+       "id": "ed8ef1f1-77f9-4702-bb44-f9ae1f5e3872",
+       "name": "Impasto",
+       "type": "single",
+       "choices": [
+        {
+         "id": "9d232647-9d9c-4268-a222-25ac4639aee2",
+         "name": "Classico",
+         "delta_cents": 0
+        },
+        {
+         "id": "1c8d5fc2-ebca-4983-96a5-1462b880e70a",
+         "name": "Integrale",
+         "delta_cents": 100
+        },
+        {
+         "id": "93101a60-dc4c-4ed0-9f00-d4c02cb6f72f",
+         "name": "Senza glutine",
+         "delta_cents": 200
+        }
+       ],
+       "required": true
+      },
+      {
+       "id": "999aa94b-e613-4eb5-bbe5-6b7f549bd256",
+       "name": "Aggiunte",
+       "type": "multi",
+       "choices": [
+        {
+         "id": "db78ee64-8672-41e7-a5d5-4fd0dea89e69",
+         "name": "Mozzarella di bufala",
+         "delta_cents": 250
+        },
+        {
+         "id": "cc63cc5d-dbfb-4c23-a71a-5ba7965805ea",
+         "name": "Prosciutto crudo",
+         "delta_cents": 300
+        },
+        {
+         "id": "e9269a5c-03ae-4664-99f9-25f1eb9fb052",
+         "name": "Funghi",
+         "delta_cents": 150
+        },
+        {
+         "id": "1ca31403-f0d7-4c03-88ed-7a38db2f1f89",
+         "name": "Olive",
+         "delta_cents": 100
+        }
+       ],
+       "required": false
+      }
+     ],
+     "featured": false,
+     "allergens": [
+      "glutine",
+      "latte"
+     ],
+     "price_note": "",
+     "description": "Fiordilatte, pomodorini, rucola a crudo.",
+     "ingredients": "Fiordilatte, pomodorini, rucola"
+    },
+    {
+     "id": "d7e52536-76f4-4067-a439-da19b53553f4",
+     "i18n": {
+      "en": {
+       "ok": true,
+       "name": "Potato and rosemary",
+       "note": "",
+       "options": {},
+       "description": "Thinly sliced potatoes, rosemary, fiordilatte mozzarella.",
+       "ingredients": ""
+      }
+     },
+     "name": "Patate e rosmarino",
+     "note": "",
+     "tags": [
+      "vegetariano"
+     ],
+     "photo": null,
+     "price": 850,
+     "options": [
+      {
+       "id": "ebff8e25-6226-4b04-ad67-e871566a06a5",
+       "name": "Impasto",
+       "type": "single",
+       "choices": [
+        {
+         "id": "bbec5ea9-0915-4696-ac40-26ef42bda377",
+         "name": "Classico",
+         "delta_cents": 0
+        },
+        {
+         "id": "14d62b51-d3aa-4dd0-a61f-6bc8c4c1d9ac",
+         "name": "Integrale",
+         "delta_cents": 100
+        },
+        {
+         "id": "bc3b1b8f-47c1-44e3-9706-4fc692928842",
+         "name": "Senza glutine",
+         "delta_cents": 200
+        }
+       ],
+       "required": true
+      },
+      {
+       "id": "46dc4686-d624-45fe-984c-1397912ca326",
+       "name": "Aggiunte",
+       "type": "multi",
+       "choices": [
+        {
+         "id": "c430574c-964a-41b7-84b4-a4064277a388",
+         "name": "Mozzarella di bufala",
+         "delta_cents": 250
+        },
+        {
+         "id": "cdc00746-e69d-4b0d-9f26-db7592f9757d",
+         "name": "Prosciutto crudo",
+         "delta_cents": 300
+        },
+        {
+         "id": "948ecfa9-8a32-460a-a9a3-7094af8f1324",
+         "name": "Funghi",
+         "delta_cents": 150
+        },
+        {
+         "id": "0b879014-9326-4184-8f0f-0f9a84d9be3e",
+         "name": "Olive",
+         "delta_cents": 100
+        }
+       ],
+       "required": false
+      }
+     ],
+     "featured": false,
+     "allergens": [
+      "glutine",
+      "latte"
+     ],
+     "price_note": "",
+     "description": "Patate a fette sottili, rosmarino, fiordilatte.",
+     "ingredients": "Patate, rosmarino, fiordilatte"
+    }
+   ],
+   "description": ""
+  },
+  {
+   "id": "3591dd11-bfff-434f-b20f-7302079135a2",
+   "i18n": {
+    "en": {
+     "ok": true,
+     "name": "Desserts",
+     "note": "",
+     "options": {},
+     "description": "",
+     "ingredients": ""
+    }
+   },
+   "name": "Dolci",
+   "items": [
+    {
+     "id": "2e994a2a-e663-4210-826d-1caee19450af",
+     "i18n": {
+      "en": {
+       "ok": true,
+       "name": "Tiramisù",
+       "note": "",
+       "options": {},
+       "description": "Ladyfingers, moka coffee, mascarpone.",
+       "ingredients": ""
+      }
+     },
+     "name": "Tiramisù",
+     "note": "",
+     "tags": [],
+     "photo": "tiramis",
+     "price": 550,
+     "options": [],
+     "featured": true,
+     "allergens": [
+      "glutine",
+      "latte",
+      "uova"
+     ],
+     "price_note": "",
+     "description": "Savoiardi, caffè della moka, mascarpone.",
+     "ingredients": "Savoiardi, caffè, mascarpone, uova, cacao"
+    }
+   ],
+   "description": ""
+  },
+  {
+   "id": "e6fda233-125e-4bf1-8b0d-e57f55f14846",
+   "i18n": {
+    "en": {
+     "ok": true,
+     "name": "Drinks",
+     "note": "",
+     "options": {},
+     "description": "",
+     "ingredients": ""
+    }
+   },
+   "name": "Bevande",
+   "items": [
+    {
+     "id": "0f896725-290d-4762-a8d6-4c1576ad86e3",
+     "i18n": {
+      "en": {
+       "ok": true,
+       "name": "Draught beer",
+       "note": "",
+       "options": {},
+       "description": "Lager, small or medium.",
+       "ingredients": ""
+      }
+     },
+     "name": "Birra alla spina",
+     "note": "",
+     "tags": [],
+     "photo": "birra-alla-spina",
+     "price": 350,
+     "options": [
+      {
+       "id": "8b735e55-0f89-4463-8700-50fbfe76403d",
+       "name": "Misura",
+       "type": "single",
+       "choices": [
+        {
+         "id": "141c2f5d-826c-43cc-9674-d0d0b0aeb0d7",
+         "name": "Piccola 0,2 l",
+         "delta_cents": 0
+        },
+        {
+         "id": "7f6c3774-10ad-455c-a95c-98a992279ae1",
+         "name": "Media 0,4 l",
+         "delta_cents": 200
+        }
+       ],
+       "required": true
+      }
+     ],
+     "featured": false,
+     "allergens": [
+      "glutine"
+     ],
+     "price_note": "",
+     "description": "Chiara, piccola o media.",
+     "ingredients": ""
+    },
+    {
+     "id": "169bac60-c4eb-462a-98f8-7fd8f23bfb6d",
+     "i18n": {
+      "en": {
+       "ok": true,
+       "name": "Bottled water",
+       "note": "",
+       "options": {},
+       "description": "",
+       "ingredients": ""
+      }
+     },
+     "name": "Acqua in bottiglia",
+     "note": "",
+     "tags": [],
+     "photo": null,
+     "price": 250,
+     "options": [
+      {
+       "id": "2a492300-6c56-4efc-96c9-fbb986983616",
+       "name": "Tipo",
+       "type": "single",
+       "choices": [
+        {
+         "id": "a5ac44ee-b99c-4b1e-a2e9-2e8754ed4048",
+         "name": "Naturale",
+         "delta_cents": 0
+        },
+        {
+         "id": "3ee6b020-202e-4894-83e2-56fba8823b5a",
+         "name": "Frizzante",
+         "delta_cents": 0
+        }
+       ],
+       "required": true
+      }
+     ],
+     "featured": false,
+     "allergens": [],
+     "price_note": "",
+     "description": "",
+     "ingredients": ""
+    }
+   ],
+   "description": ""
+  }
+ ],
+ "restaurant": {
+  "kind": "pizzeria",
+  "logo": null,
+  "name": "Pizzeria Lanterna",
+  "cover": null,
+  "langs": [
+   "it",
+   "en"
+  ],
+  "phone": "+39 0583 000000",
+  "address": "Via dei Forni 12, Lucca",
+  "currency": "EUR",
+  "description": "Pizzeria di quartiere con forno a legna e una trentina di coperti.",
+  "default_lang": "it"
+ }
+}

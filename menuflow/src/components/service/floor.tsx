@@ -46,14 +46,14 @@ export function Floor({ rid, venue, currency, initial, back }: { rid: string; ve
     <div data-theme="venue" className="flex h-dvh flex-col overflow-hidden">
       <ServiceBar title="Sala" venue={venue} back={back} link={link} waiting={waiting} paused={!snap.ordering} sound={sound} />
       <main className="grid min-h-0 grow content-start gap-5 overflow-y-auto p-4 lg:grid-cols-[minmax(0,1fr)_23rem] lg:content-stretch lg:overflow-hidden lg:p-5">
-        <section aria-label="Da fare" className="min-h-0 space-y-5 lg:order-2 lg:overflow-y-auto">
+        <section aria-label="Da fare" className="space-y-5 lg:order-2 lg:min-h-0 lg:overflow-y-auto">
           <div><h2 className="mb-2 text-lg font-semibold">Chiamate</h2>
             {calls.length ? <ul className="space-y-2">{calls.map((c) => (
               <li key={c.id} className="flex items-center gap-3 rounded-xl border-2 border-accent bg-panel p-3"><span className="text-accent-ink">{c.kind === 'bill' ? <ReceiptText size={26} aria-hidden /> : <BellRing size={26} aria-hidden />}</span><span className="min-w-0 grow"><b className="block text-lg leading-tight font-semibold">{name(c.t)}</b><span className="text-soft">{c.kind === 'bill' ? `Chiede il conto (${money(c.t.total_cents, currency)})` : 'Chiama il cameriere'}, {mins(now, c.created_at)}</span></span><Button look="primary" onClick={() => command({ do: 'request', id: c.id })}>Fatto</Button></li>))}</ul> : <p className="text-soft">Nessuna chiamata.</p>}</div>
           <div><h2 className="mb-2 text-lg font-semibold">Da portare al tavolo</h2>
             {ready.length ? <ul className="space-y-2">{ready.map((o) => <li key={o.id} className="flex items-center gap-3 rounded-xl border border-line bg-panel p-3"><HandPlatter size={26} aria-hidden className="shrink-0" /><span className="min-w-0 grow"><b className="block text-lg leading-tight font-semibold">Tavolo {o.table_number}</b><span className="text-soft">Ordine {o.number}: {o.items.map((i) => `${i.quantity} ${i.name}`).join(', ')}</span></span><Button look="primary" onClick={() => move(o, 'delivered')}>Portato</Button></li>)}</ul> : <p className="text-soft">Niente di pronto in cucina.</p>}</div>
         </section>
-        <section aria-label="Tavoli" className="min-h-0 lg:overflow-y-auto">
+        <section aria-label="Tavoli" className="lg:min-h-0 lg:overflow-y-auto">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Tavoli</h2>
             {areas.length > 0 && <div className="flex flex-wrap gap-2">{['', ...areas].map((a) => <button key={a} aria-pressed={a === filter} onClick={() => setFilter(a)} className={`min-h-11 rounded-lg border px-4 ${a === filter ? 'border-ink bg-ink text-panel' : 'border-line bg-panel'}`}>{a || 'Tutti'}</button>)}</div>}</div>
           {!snap.tables.length && <p className="text-soft">Non ci sono tavoli. Aggiungili da «QR e tavoli» nel pannello.</p>}

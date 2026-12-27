@@ -54,7 +54,7 @@ export function Kitchen({ rid, venue, initial, back }: { rid: string; venue: str
       <ServiceBar title="Cucina" venue={venue} back={back} link={link} waiting={waiting} paused={!snap.ordering} sound={sound} times>
         <Button size="sm" onClick={() => setPast(true)}>Consegnati{done.length > 0 && <b className="num">{done.length}</b>}</Button>
       </ServiceBar>
-      <div className="grid shrink-0 grid-cols-3 gap-1 border-b border-line p-2 md:hidden" role="tablist">{COLS.map((s) => <button key={s} role="tab" aria-selected={tab === s} onClick={() => setTab(s)} className={`min-h-12 rounded-lg px-1 text-[0.95rem] font-semibold ${tab === s ? 'bg-ink text-bg' : 'bg-raise'}`}>{HEAD[s]} <span className="num">{by[s].length}</span></button>)}</div>
+      <div className="grid shrink-0 grid-cols-[1fr_1.7fr_1fr] gap-1 border-b border-line p-2 md:hidden" role="tablist">{COLS.map((s) => <button key={s} role="tab" aria-selected={tab === s} onClick={() => setTab(s)} className={`min-h-12 rounded-lg px-1 text-[0.95rem] font-semibold ${tab === s ? 'bg-ink text-bg' : 'bg-raise'}`}>{HEAD[s]} <span className="num">{by[s].length}</span></button>)}</div>
       <DndContext id="cucina" sensors={sensors} onDragStart={(e) => setDrag(snap.orders.find((o) => o.id === e.active.id) ?? null)} onDragEnd={end} onDragCancel={() => setDrag(null)}>
         <main className="grid min-h-0 grow md:grid-cols-3">
           {COLS.map((s) => <Column key={s} status={s} n={by[s].length} shown={tab === s}>{by[s].map((o) => <Ticket key={o.id} o={o} now={now} times={prefs} onGo={() => move(o, NEXT_STATUS[o.status]!)} onMenu={() => { setSure(false); setMenu(o.id); }} />)}</Column>)}
