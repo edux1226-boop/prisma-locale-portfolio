@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { brand_name } = await getSettings();
-  return { metadataBase: new URL(env.appUrl), title: { default: brand_name, template: `%s | ${brand_name}` }, description: 'Menù digitali e ordinazioni al tavolo.' };
+  return { metadataBase: new URL(env.appUrl), title: { default: brand_name, template: `%s | ${brand_name}` }, description: 'Menù digitali e ordinazioni al tavolo.', icons: { icon: '/icons/icon.svg', apple: '/icons/icon-180.png' } };
 }
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 

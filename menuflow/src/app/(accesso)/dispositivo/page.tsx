@@ -12,7 +12,7 @@ export default function Page() {
   return (
     <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); run(() => pairDeviceAction(code), { refresh: false }); }}>
       <h1 className="text-xl font-semibold">Collega questo tablet</h1>
-      <p className="text-soft">Nel pannello del locale apri Dispositivi, crea un tablet per la cucina o la sala e scrivi qui il codice.</p>
+      <p className="text-soft">Nel pannello del locale apri Impostazioni, aggiungi un tablet per la cucina o la sala e scrivi qui il codice.</p>
       <Field label="Codice di 8 cifre">
         <Input inputMode="numeric" autoComplete="one-time-code" required value={code} onChange={(e) => setCode(e.target.value.replace(/[^\d ]/g, '').slice(0, 9))} className="num text-center text-3xl! tracking-[.12em]" />
       </Field>

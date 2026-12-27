@@ -84,7 +84,7 @@ export async function pairDeviceAction(code: string) {
     const [d] = await system((sql) => sql<{ id: string }[]>`
       update devices set pairing_hash = null, pairing_expires_at = null, paired_at = now(), last_seen_at = now()
       where pairing_hash = ${sha256(digits)} and pairing_expires_at > now() and revoked_at is null returning id`);
-    if (!d) throw new AppError('Codice errato o scaduto. Creane uno nuovo dal pannello, alla voce Dispositivi.');
+    if (!d) throw new AppError('Codice errato o scaduto. Creane uno nuovo dal pannello, in Impostazioni.');
     await startSession({ device_id: d.id });
   });
   if (!r.ok) return r;

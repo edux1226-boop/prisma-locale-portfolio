@@ -15,7 +15,7 @@ export type Scope =
 const store = globalThis as unknown as { __mfSql?: Sql };
 export function pool(): Sql {
   return (store.__mfSql ??= postgres(env.databaseUrl, {
-    max: Number(process.env.DATABASE_POOL ?? 10), idle_timeout: 30, connect_timeout: 10,
+    max: Number(process.env.DATABASE_POOL) || 10, idle_timeout: 30, connect_timeout: 10,
     // Compatibile con i pooler in modalità transazione.
     prepare: process.env.DATABASE_PREPARE !== 'false',
   }));

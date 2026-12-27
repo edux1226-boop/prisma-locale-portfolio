@@ -15,7 +15,7 @@ interface Driver {
 }
 
 const local = (dir: string): Driver => {
-  const file = (key: string) => path.join(/*turbopackIgnore: true*/ process.cwd(), dir, key);
+  const file = (key: string) => path.resolve(/*turbopackIgnore: true*/ process.cwd(), dir, key);
   return {
     async put(key, body) { await mkdir(path.dirname(file(key)), { recursive: true }); await writeFile(file(key), body); },
     async get(key) { return readFile(file(key)).catch((e) => { if (e.code === 'ENOENT') return null; throw e; }); },

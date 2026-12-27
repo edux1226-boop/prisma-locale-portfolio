@@ -36,11 +36,13 @@ async function ask<S extends z.ZodType>(w: Workspace, kind: string, schema: S, c
   if (!aiReady()) throw new AppError('L\'assistente AI non è ancora configurato: manca ANTHROPIC_API_KEY.', 503);
   await rateLimit(`ai:${w.rid}`, 120, 3600, 'Hai usato molto l\'assistente nell\'ultima ora. Riprova più tardi.');
   const model = env.aiModel;
+  // Solo lo schema: la risposta si interpreta dopo aver guardato com'è finita, perché un rifiuto o un testo troncato non sono JSON.
+  const { type, schema: shape } = zodOutputFormat(schema);
   try {
     // In streaming, perché un menù lungo può richiedere più di un minuto.
     const res = await api().beta.messages.stream({
       model, max_tokens: opts.max, system: RULES, messages: [{ role: 'user', content }],
-      output_config: { effort: opts.effort, format: zodOutputFormat(schema) as never },
+      output_config: { effort: opts.effort, format: { type, schema: shape } },
       betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
     }).finalMessage();
     await asTenant(w.rid, (sql) => sql`insert into ai_usage ${sql({ restaurant_id: w.rid, kind, model: res.model, input_tokens: res.usage.input_tokens, output_tokens: res.usage.output_tokens })}`);

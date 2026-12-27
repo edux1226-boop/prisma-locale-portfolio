@@ -22,7 +22,8 @@ export async function generateMetadata({ params }: PageProps<'/m/[slug]'>): Prom
     title: { absolute: `${r.name}, il menù` }, description: r.description || `Il menù di ${r.name}${r.address ? `, ${r.address}` : ''}.`,
     robots: live.venue.restaurant.is_demo ? { index: false } : undefined,
     openGraph: { title: r.name, images: r.cover ? [mediaUrl(r.cover)] : undefined },
-    icons: r.logo ? { icon: mediaUrl(r.logo, true) } : undefined,
+    // Il menù è del locale: il manifesto della piattaforma qui non serve.
+    ...(r.logo ? { icons: { icon: mediaUrl(r.logo, true) } } : {}), manifest: null,
   };
 }
 

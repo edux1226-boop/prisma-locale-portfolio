@@ -88,10 +88,10 @@ export async function applyStripeEvent(event: Stripe.Event): Promise<'applied' |
       case 'customer.subscription.created':
       case 'customer.subscription.updated':
       case 'customer.subscription.deleted':
-        return syncSubscription(sql, event.data.object, event.type === 'customer.subscription.deleted');
+        return syncSubscription(sql, event.data.object, event.type === 'customer.subscription.deleted', date(event.created)!);
       case 'invoice.paid':
       case 'invoice.payment_failed':
-        return recordInvoice(sql, event.data.object, event.type === 'invoice.paid');
+        return recordInvoice(sql, event.data.object, event.type === 'invoice.paid', date(event.created)!);
       default:
         return 'ignored';
     }
@@ -99,15 +99,19 @@ export async function applyStripeEvent(event: Stripe.Event): Promise<'applied' |
 }
 
 async function findVenue(sql: Tx, customer: string | null, metaRid?: string) {
-  const [r] = await sql<{ restaurant_id: string; status: string; stripe_subscription_id: string | null }[]>`
-    select restaurant_id, status, stripe_subscription_id from subscriptions
+  const [r] = await sql<{ restaurant_id: string; status: string; stripe_subscription_id: string | null; stripe_event_at: Date | null }[]>`
+    select restaurant_id, status, stripe_subscription_id, stripe_event_at from subscriptions
     where stripe_customer_id = ${customer} ${metaRid ? sql`or restaurant_id = ${metaRid}` : sql``} for update`;
   return r;
 }
 
-async function syncSubscription(sql: Tx, s: Stripe.Subscription, deleted: boolean) {
+/** Arrivata dopo una notifica più recente: racconta uno stato già superato. */
+const stale = (v: { stripe_event_at: Date | null }, at: Date) => !!v.stripe_event_at && v.stripe_event_at > at;
+
+async function syncSubscription(sql: Tx, s: Stripe.Subscription, deleted: boolean, at: Date) {
   const v = await findVenue(sql, idOf(s.customer), s.metadata?.restaurant_id);
   if (!v) return 'ignored' as const;
+  if (stale(v, at)) return 'ignored' as const;
   // Un vecchio abbonamento disdetto non deve spegnere quello nuovo.
   if (v.stripe_subscription_id && v.stripe_subscription_id !== s.id && (deleted || s.status === 'canceled')) return 'ignored' as const;
   const status = deleted || s.status === 'canceled' || s.status === 'incomplete_expired' ? 'canceled'
@@ -115,14 +119,14 @@ async function syncSubscription(sql: Tx, s: Stripe.Subscription, deleted: boolea
       : s.status === 'incomplete' ? 'pending' : 'past_due';
   const end = date(s.items.data[0]?.current_period_end);
   await sql`update subscriptions set status = ${status}, stripe_subscription_id = ${s.id}, stripe_customer_id = ${idOf(s.customer)},
-    period_end = ${status === 'canceled' ? date(s.ended_at) ?? new Date() : end}, cancel_at_period_end = ${s.cancel_at_period_end || !!s.cancel_at},
+    period_end = ${status === 'canceled' ? date(s.ended_at) ?? new Date() : end}, cancel_at_period_end = ${s.cancel_at_period_end || !!s.cancel_at}, stripe_event_at = ${at},
     activated_at = case when status = 'pending' and ${status} = 'active' then ${date(s.start_date) ?? new Date()} else activated_at end, updated_at = now()
     where restaurant_id = ${v.restaurant_id}`;
   if (status !== v.status) await audit(sql, { id: null, label: 'Stripe' }, v.restaurant_id, 'subscription.sync', `Abbonamento online: ${v.status} → ${status}`);
   return 'applied' as const;
 }
 
-async function recordInvoice(sql: Tx, inv: Stripe.Invoice, paid: boolean) {
+async function recordInvoice(sql: Tx, inv: Stripe.Invoice, paid: boolean, at: Date) {
   const v = await findVenue(sql, idOf(inv.customer));
   if (!v || !inv.id) return 'ignored' as const;
   const lines = inv.lines.data;
@@ -143,7 +147,9 @@ async function recordInvoice(sql: Tx, inv: Stripe.Invoice, paid: boolean) {
       on conflict (stripe_ref) do update set status = case when payments.status = 'paid' then 'paid' else excluded.status end,
         paid_at = coalesce(payments.paid_at, excluded.paid_at), invoice_number = excluded.invoice_number, invoice_url = excluded.invoice_url`;
   }
-  if (!paid) {
+  // Se nel frattempo la stessa fattura è stata pagata, il tentativo fallito non conta più.
+  const [settled] = await sql`select 1 from payments where stripe_ref in ${sql(parts.map((p) => p.ref))} and status = 'paid'`;
+  if (!paid && !settled && !stale(v, at)) {
     await sql`update subscriptions set status = 'past_due', updated_at = now() where restaurant_id = ${v.restaurant_id} and status = 'active'`;
     await audit(sql, { id: null, label: 'Stripe' }, v.restaurant_id, 'payment.failed', 'Pagamento automatico non riuscito');
   }
